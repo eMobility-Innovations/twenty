@@ -829,3 +829,39 @@ custom app `248bec50-…`), written 2026-04-07 with tar 7.5.7 and nodemailer ^7.
 text only: no `node_modules` beside it, the logic-function driver is off (`LOGIC_FUNCTION_TYPE`
 unset, `core."logicFunction"` 0 rows, `core."logicFunctionLayer"` 0 rows). The image's seed lock
 already carries tar 7.5.23; existing apps keep the copy they were created with.
+
+## 2026-11-29 — `connector-operator`: ai-connector-gateway reads all three CRMs as the person
+
+The gateway's `crm` connector (ai-connector-gateway `app/adapters/crm`) reads esc, rc and esc-supplier
+**as the calling person** through Twenty's own impersonation: password login as
+`connector-operator@ai-connector-gateway.invalid` → `impersonate(userId, workspaceId)` →
+`getAuthTokensFromLoginToken`, every read then running under that person's own role. Operator decisions
+2026-11-28: identity pattern C, all three stacks; option (a) for the login; the bot carries the server-admin
+flags so admin targets can be served.
+
+**What changed on each stack** — made by `esc/deploy/provision-connector-operator.sh` (idempotent; rerun it
+on a rebuilt stack and the state comes back), run on CT175 2026-11-29 for esc, rc and esc-supplier, each
+ending `PROVEN: password login … works; workspace password auth off, bypass on`:
+
+- `core.workspace.isPasswordAuthBypassEnabled = true`. `isPasswordAuthEnabled` stays **false**: only a user
+  whose role holds `SSO_BYPASS` and who has a password can sign in by password — today that is this bot
+  (plus any Admin-role user with a password hash).
+- role **Connector operator**: every `can*` false, permission flags `IMPERSONATE` + `SSO_BYPASS` only, no
+  object permissions.
+- user `connector-operator@ai-connector-gateway.invalid` ("Connector operator (bot)" — Twenty has no bot
+  flag, the `.invalid` name is the marker and can never receive mail), member of the workspace, holding that
+  role, with `core.user.canImpersonate` + `canAccessFullAdminPanel` true (rc/esc-supplier refuse to
+  impersonate a server-admin target otherwise). The gateway never exposes an admin-panel operation and only
+  ever impersonates the mapped caller.
+- its password lives ONLY in CT184 `/opt/ai-connector-gateway/.env`
+  (`CRM_ESC_OPERATOR_PASSWORD`, `CRM_RC_OPERATOR_PASSWORD`, `CRM_ESC_SUPPLIER_OPERATOR_PASSWORD`).
+
+Rerun on CT175 (password read from stdin, never typed on a command line):
+
+    read -rs P; CONNECTOR_OPERATOR_PASSWORD="$P" ./provision-connector-operator.sh <esc|rc|esc-supplier> --apply
+
+Three Twenty API refusals shaped the script (measured 2026-11-29): `updateWorkspace`,
+`updateWorkspaceMemberRole` and `revokeApiKey` all refuse an API-key caller, so those writes are SQL;
+`signUpInWorkspace` refuses while password auth is off, so the script opens it for that one call and closes it
+again (also from its EXIT trap — `tests/test-provision-connector-operator.sh` fails if that guard goes).
+The admin credential is a one-day key from Twenty's own `workspace:generate-api-key`, revoked on exit.
