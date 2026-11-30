@@ -9,8 +9,11 @@ import { SUPPLIER_OBJECT_UNIVERSAL_IDENTIFIER } from 'src/constants/core-identif
 import {
   APPLICATION_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_ARCHIVED_AT_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_AVAILABILITY_QTY_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_COST_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_COST_VALID_FROM_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_IN_STOCK_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_LEAD_TIME_DAYS_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_OBJECT_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_PRODUCT_KEY_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_SKU_FIELD_UNIVERSAL_IDENTIFIER,
@@ -34,6 +37,8 @@ type Field = {
   name: string;
   type: string;
   isNullable?: boolean;
+  defaultValue?: unknown;
+  options?: readonly { value: string }[];
   isSearchable?: boolean;
   isUnique?: boolean;
 };
@@ -49,6 +54,9 @@ const fieldTypeCases: [string, FieldType][] = [
   ['sku', FieldType.TEXT],
   ['cost', FieldType.CURRENCY],
   ['costValidFrom', FieldType.DATE],
+  ['availabilityQty', FieldType.NUMBER],
+  ['inStock', FieldType.SELECT],
+  ['leadTimeDays', FieldType.NUMBER],
   ['productKey', FieldType.TEXT],
   ['notes', FieldType.TEXT],
   ['archivedAt', FieldType.DATE_TIME],
@@ -70,6 +78,9 @@ describe('products module object', () => {
       'sku',
       'cost',
       'costValidFrom',
+      'availabilityQty',
+      'inStock',
+      'leadTimeDays',
       'productKey',
       'notes',
       'archivedAt',
@@ -78,6 +89,18 @@ describe('products module object', () => {
 
   it.each(fieldTypeCases)('should type %s as %s', (name, type) => {
     expect(objectField(supplierProduct, name)?.type).toBe(type);
+  });
+
+  it('should require a stock status and default it to unknown', () => {
+    const inStock = objectField(supplierProduct, 'inStock');
+    expect(inStock?.options?.map((option) => option.value)).toEqual(['YES', 'NO', 'UNKNOWN']);
+    expect(inStock?.defaultValue).toBe("'UNKNOWN'");
+    expect(inStock?.isNullable).toBe(false);
+  });
+
+  it('should allow unknown availability quantity and lead time', () => {
+    expect(objectField(supplierProduct, 'availabilityQty')?.isNullable).toBe(true);
+    expect(objectField(supplierProduct, 'leadTimeDays')?.isNullable).toBe(true);
   });
 
   it('should make supplierCode and sku searchable', () => {
@@ -190,6 +213,9 @@ describe('products views on the supplierProduct object', () => {
       SUPPLIER_PRODUCT_SKU_FIELD_UNIVERSAL_IDENTIFIER,
       SUPPLIER_PRODUCT_COST_FIELD_UNIVERSAL_IDENTIFIER,
       SUPPLIER_PRODUCT_COST_VALID_FROM_FIELD_UNIVERSAL_IDENTIFIER,
+      SUPPLIER_PRODUCT_AVAILABILITY_QTY_FIELD_UNIVERSAL_IDENTIFIER,
+      SUPPLIER_PRODUCT_IN_STOCK_FIELD_UNIVERSAL_IDENTIFIER,
+      SUPPLIER_PRODUCT_LEAD_TIME_DAYS_FIELD_UNIVERSAL_IDENTIFIER,
     ]);
     expect(filters(supplierProductsView)).toEqual([
       [SUPPLIER_PRODUCT_ARCHIVED_AT_FIELD_UNIVERSAL_IDENTIFIER, ViewFilterOperand.IS_EMPTY],
