@@ -38,8 +38,8 @@ The object has no `source` field.
 | View | Filter | Columns |
 |---|---|---|
 | **Supplier products** | `archivedAt` is empty | name, supplier, supplierCode, sku, cost, costValidFrom, availabilityQty, inStock, leadTimeDays |
-| **Products without a cost** | `cost` is empty **and** `archivedAt` is empty | the same |
-| **Products without a key** | `productKey` is empty **and** `archivedAt` is empty | the same, plus productKey |
+| **Products without a cost** | `cost` is empty **and** `archivedAt` is empty | name, supplier, supplierCode, sku, cost, costValidFrom |
+| **Products without a key** | `productKey` is empty **and** `archivedAt` is empty | name, supplier, supplierCode, sku, cost, costValidFrom, productKey |
 | **Archived supplier products** | `archivedAt` is not empty | name, supplier, supplierCode, sku, archivedAt |
 
 One navigation menu item, **Supplier products**, opens the first view.
