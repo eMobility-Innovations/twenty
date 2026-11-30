@@ -17,6 +17,9 @@ so one row is kept per supplier and supplier code. The app has not yet been appl
 | `sku` | text | Our SKU |
 | `cost` | currency | What the supplier charges us for one unit |
 | `costValidFrom` | date | The date from which this cost holds |
+| `availabilityQty` | number | Units the supplier says it has; empty means unknown |
+| `inStock` | select | Whether the supplier has it in stock; Yes / No / Unknown, default Unknown; for suppliers that give no quantity |
+| `leadTimeDays` | number | Whole days from order to dispatch by the supplier |
 | `productKey` | text, unique | The text `<the supplier's pimSupplierIdx>:<supplierCode>`; the one unique field, by which a CSV import finds an existing row |
 | `notes` | text | Free text on this product |
 | `archivedAt` | date-time | When this row went out of use; empty while in use |
@@ -34,9 +37,9 @@ The object has no `source` field.
 
 | View | Filter | Columns |
 |---|---|---|
-| **Supplier products** | `archivedAt` is empty | name, supplier, supplierCode, sku, cost, costValidFrom |
-| **Products without a cost** | `cost` is empty **and** `archivedAt` is empty | the same |
-| **Products without a key** | `productKey` is empty **and** `archivedAt` is empty | the same, plus productKey |
+| **Supplier products** | `archivedAt` is empty | name, supplier, supplierCode, sku, cost, costValidFrom, availabilityQty, inStock, leadTimeDays |
+| **Products without a cost** | `cost` is empty **and** `archivedAt` is empty | name, supplier, supplierCode, sku, cost, costValidFrom |
+| **Products without a key** | `productKey` is empty **and** `archivedAt` is empty | name, supplier, supplierCode, sku, cost, costValidFrom, productKey |
 | **Archived supplier products** | `archivedAt` is not empty | name, supplier, supplierCode, sku, archivedAt |
 
 One navigation menu item, **Supplier products**, opens the first view.
@@ -50,7 +53,8 @@ There is no second row for the same supplier and code.
 ## CSV import
 
 The CSV has these columns (the headers the import dialog shows and matches on): `Name`, `Supplier code`,
-`SKU`, `Cost / Amount`, `Cost / Currency`, `Cost valid from`, `Product key`, `Supplier / PIM supplier idx`,
+`SKU`, `Cost / Amount`, `Cost / Currency`, `Cost valid from`, `Available quantity`, `In stock`,
+`Lead time (days)`, `Product key`, `Supplier / PIM supplier idx`,
 `Notes`. A header that is spelt differently can still be matched by hand in the dialog.
 
 - `productKey` is the text `<the supplier's pimSupplierIdx>:<supplierCode>`, for example `pure-electric:ABC-123`
@@ -59,6 +63,8 @@ The CSV has these columns (the headers the import dialog shows and matches on): 
   `productKey` changes the price instead of adding a second row.
 - A currency field has two columns: `Cost / Amount` takes the amount in normal units (12.50, not micros), and
   `Cost / Currency` takes the code (GBP, EUR, USD, CNY).
+- `In stock` takes `YES`, `NO` or `UNKNOWN`; empty means UNKNOWN; the two number columns (`Available quantity`,
+  `Lead time (days)`) take whole numbers, empty = unknown.
 - The `Supplier / PIM supplier idx` column matches the row to the core supplier by `pimSupplierIdx`, which core
   keeps unique (since 26 Nov 2026). A supplier whose `pimSupplierIdx` is empty cannot be matched by an import
   until somebody fills it; its products can still be added by hand.
