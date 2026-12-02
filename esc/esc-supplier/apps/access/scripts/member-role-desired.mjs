@@ -1,0 +1,54 @@
+import {
+  SUPPLIER_AGREEMENT_COMMITMENT_OBJECT_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_AGREEMENT_OBJECT_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_LIFECYCLE_NEGOTIATION_NOTES_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_LIFECYCLE_PENDING_DECISION_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_LIFECYCLE_STATUS_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_LIFECYCLE_TRIAGE_DATE_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_LIFECYCLE_TRIAGE_FIT_SIGNAL_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_LIFECYCLE_TRIAGE_SCORE_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_OBJECT_UNIVERSAL_IDENTIFIER,
+} from '../src/constants/module-identifiers.ts';
+
+export const MEMBER_ROLE_DESIRED = {
+  objectPermissions: [
+    SUPPLIER_AGREEMENT_OBJECT_UNIVERSAL_IDENTIFIER,
+    SUPPLIER_AGREEMENT_COMMITMENT_OBJECT_UNIVERSAL_IDENTIFIER,
+  ].map((objectMetadataId) => ({
+    objectMetadataId,
+    canReadObjectRecords: true,
+    canUpdateObjectRecords: false,
+    canSoftDeleteObjectRecords: false,
+    canDestroyObjectRecords: false,
+  })),
+  fieldPermissions: [
+    SUPPLIER_LIFECYCLE_STATUS_FIELD_UNIVERSAL_IDENTIFIER,
+    SUPPLIER_LIFECYCLE_TRIAGE_SCORE_FIELD_UNIVERSAL_IDENTIFIER,
+    SUPPLIER_LIFECYCLE_TRIAGE_FIT_SIGNAL_FIELD_UNIVERSAL_IDENTIFIER,
+    SUPPLIER_LIFECYCLE_TRIAGE_DATE_FIELD_UNIVERSAL_IDENTIFIER,
+    SUPPLIER_LIFECYCLE_NEGOTIATION_NOTES_FIELD_UNIVERSAL_IDENTIFIER,
+    SUPPLIER_LIFECYCLE_PENDING_DECISION_FIELD_UNIVERSAL_IDENTIFIER,
+  ].map((fieldMetadataId) => ({
+    objectMetadataId: SUPPLIER_OBJECT_UNIVERSAL_IDENTIFIER,
+    fieldMetadataId,
+    canReadFieldValue: true,
+    canUpdateFieldValue: false,
+  })),
+};
+
+export function comparePermissions(desired, current) {
+  return ['objectPermissions', 'fieldPermissions'].flatMap((kind) =>
+    desired[kind].flatMap((expected) => {
+      const actual = current[kind].find((permission) =>
+        permission.objectMetadataId === expected.objectMetadataId &&
+        permission.fieldMetadataId === expected.fieldMetadataId,
+      );
+      const mismatches = actual
+        ? Object.keys(expected).filter((key) => actual[key] !== expected[key])
+        : [];
+      return actual && mismatches.length === 0
+        ? []
+        : [{ kind, expected, actual, mismatches }];
+    }),
+  );
+}

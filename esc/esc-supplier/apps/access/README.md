@@ -26,10 +26,41 @@ The role holds no grant beyond read, create and update on any object. It never s
 destroys a record, so a record that goes out of use is archived through its archive field, not
 deleted.
 
+## What the role Manager may do
+
+| What | Grant |
+|---|---|
+| Supplier, including all six lifecycle fields | Edit |
+| Agreements and their commitments | Edit |
+| Forms and supplier products | Edit |
+| Notes, tasks and files | Edit, with file upload and download |
+| Deletion | Soft delete only. Permanent deletion stays with Admin. |
+
+## The role Member
+
+`Member` is Twenty's built-in default role for new workspace members.
+`scripts/member-role.mjs` makes supplier lifecycle fields, including status and triage,
+and agreement and commitment records read-only. Other permissions stay as Twenty sets them.
+
+On CT175, run from the access app directory in the same throw-away Node 24 container
+described in the [core app's Applying instructions](../core/README.md#applying-to-the-supplier-workspace--run-it-from-ct175).
+Use the protected environment file from those instructions with `TWENTY_API_URL` and an
+Admin `TWENTY_API_KEY`.
+
+```sh
+docker run --rm --network host -v "$PWD":/app:ro -w /app --env-file /tmp/app.env \
+  node:24-bookworm-slim node scripts/member-role.mjs --check
+docker run --rm --network host -v "$PWD":/app:ro -w /app --env-file /tmp/app.env \
+  node:24-bookworm-slim node scripts/member-role.mjs --apply
+```
+
+`--check` reports differences. `--apply` updates permissions and checks the result.
+Remove the environment file after use.
+
 ## How a person gets the role
 
-An Admin assigns it in the browser: Settings, Members. A role for a person cannot be set through
-an API key.
+An Admin assigns Ecom or Manager to a person in **Settings → Members**. An API key cannot
+assign a role to a person. Roberto Guerra is the designated Manager.
 
 ## When a module leaves the workspace
 
