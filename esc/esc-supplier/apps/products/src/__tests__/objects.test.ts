@@ -57,6 +57,7 @@ const fieldTypeCases: [string, FieldType][] = [
   ['availabilityQty', FieldType.NUMBER],
   ['inStock', FieldType.SELECT],
   ['leadTimeDays', FieldType.NUMBER],
+  ['atlasNeedsReview', FieldType.BOOLEAN],
   ['productKey', FieldType.TEXT],
   ['notes', FieldType.TEXT],
   ['archivedAt', FieldType.DATE_TIME],
@@ -81,10 +82,17 @@ describe('products module object', () => {
       'availabilityQty',
       'inStock',
       'leadTimeDays',
+      'atlasNeedsReview',
       'productKey',
       'notes',
       'archivedAt',
     ]);
+  });
+
+  it('should default the Atlas review flag to false and never leave it empty', () => {
+    const flag = objectField(supplierProduct, 'atlasNeedsReview');
+    expect(flag?.defaultValue).toBe(false);
+    expect(flag?.isNullable).toBe(false);
   });
 
   it.each(fieldTypeCases)('should type %s as %s', (name, type) => {
