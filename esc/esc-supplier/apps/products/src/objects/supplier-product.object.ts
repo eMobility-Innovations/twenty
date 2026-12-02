@@ -2,6 +2,7 @@ import { defineObject, FieldType } from 'twenty-sdk/define';
 
 import {
   SUPPLIER_PRODUCT_ARCHIVED_AT_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_ATLAS_NEEDS_REVIEW_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_AVAILABILITY_QTY_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_COST_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_COST_VALID_FROM_FIELD_UNIVERSAL_IDENTIFIER,
@@ -96,6 +97,18 @@ export default defineObject({
       description: 'Whole days from order to dispatch by the supplier',
       icon: 'IconClock',
       isNullable: true,
+    },
+    {
+      // Written by the PIM sync only: the row is live here but rejected in PIM Atlas,
+      // which never revives a product on its own, so Ecom restores it there by hand.
+      universalIdentifier: SUPPLIER_PRODUCT_ATLAS_NEEDS_REVIEW_FIELD_UNIVERSAL_IDENTIFIER,
+      name: 'atlasNeedsReview',
+      type: FieldType.BOOLEAN,
+      label: 'Needs Atlas review',
+      description: 'Set by the PIM sync: live here but rejected in PIM Atlas; Ecom restores it in Atlas',
+      icon: 'IconAlertTriangle',
+      isNullable: false,
+      defaultValue: false,
     },
     {
       universalIdentifier: SUPPLIER_PRODUCT_PRODUCT_KEY_FIELD_UNIVERSAL_IDENTIFIER,

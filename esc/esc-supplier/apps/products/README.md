@@ -20,6 +20,7 @@ so one row is kept per supplier and supplier code. The app has not yet been appl
 | `availabilityQty` | number | Units the supplier says it has; empty means unknown |
 | `inStock` | select | Whether the supplier has it in stock; Yes / No / Unknown, default Unknown; for suppliers that give no quantity |
 | `leadTimeDays` | number | Whole days from order to dispatch by the supplier |
+| `atlasNeedsReview` | boolean | Written only by the PIM sync (Volkanos adapter): yes while the row is live here but its product is rejected in PIM Atlas. Atlas never revives a rejected product by itself (entirius/entirius-django-atlas#8), so Ecom restores it in Atlas by hand; the next full read (nightly) clears the flag. Default no |
 | `productKey` | text, unique | The text `<the supplier's pimSupplierIdx>:<supplierCode>`; the one unique field, by which a CSV import finds an existing row |
 | `notes` | text | Free text on this product |
 | `archivedAt` | date-time | When this row went out of use; empty while in use |
@@ -41,6 +42,7 @@ The object has no `source` field.
 | **Products without a cost** | `cost` is empty **and** `archivedAt` is empty | name, supplier, supplierCode, sku, cost, costValidFrom |
 | **Products without a key** | `productKey` is empty **and** `archivedAt` is empty | name, supplier, supplierCode, sku, cost, costValidFrom, productKey |
 | **Archived supplier products** | `archivedAt` is not empty | name, supplier, supplierCode, sku, archivedAt |
+| **Products needing Atlas review** | `atlasNeedsReview` is yes **and** `archivedAt` is empty | name, supplier, supplierCode, sku, cost |
 
 One navigation menu item, **Supplier products**, opens the first view.
 
