@@ -40,7 +40,8 @@ deleted.
 
 `Member` is Twenty's built-in default role for new workspace members.
 `scripts/member-role.mjs` makes supplier lifecycle fields, including status and triage,
-and agreement and commitment records read-only. Other permissions stay as Twenty sets them.
+and agreement and commitment records read-only. It also makes the status of a forms campaign
+read-only — a Manager sets it to Ready. Other permissions stay as Twenty sets them.
 
 On CT175, run from the access app directory in the same throw-away Node 24 container
 described in the [core app's Applying instructions](../core/README.md#applying-to-the-supplier-workspace--run-it-from-ct175).
