@@ -6,7 +6,7 @@ import {
 } from '../../scripts/member-role-desired.mjs';
 
 describe('Member desired permissions', () => {
-  it('should make exactly the two agreement objects and all six lifecycle fields read-only', () => {
+  it('should make exactly the two agreement objects, the six lifecycle fields and the campaign status read-only', () => {
     expect(MEMBER_ROLE_DESIRED.objectPermissions).toEqual([
       '7e8b8128-0a38-42c6-a524-6c5c81d52812',
       '5d6497c3-5c66-42ae-bbd7-147a3a21143d',
@@ -29,7 +29,12 @@ describe('Member desired permissions', () => {
       fieldMetadataId,
       canReadFieldValue: true,
       canUpdateFieldValue: false,
-    })));
+    })).concat([{
+      objectMetadataId: 'cab580fd-6eb1-46f2-a5a6-4bb3a47855c4',
+      fieldMetadataId: '1148e927-24cc-4931-bf59-739f69646db9',
+      canReadFieldValue: true,
+      canUpdateFieldValue: false,
+    }]));
   });
 
   it('should report no differences for matching permissions', () => {
