@@ -27,6 +27,7 @@ export const getAuthProvidersByWorkspace = ({
   return {
     google: workspace.isGoogleAuthEnabled && systemEnabledProviders.google,
     magicLink: false,
+    keycloak: systemEnabledProviders.keycloak,
     password:
       workspace.isPasswordAuthEnabled && systemEnabledProviders.password,
     microsoft:

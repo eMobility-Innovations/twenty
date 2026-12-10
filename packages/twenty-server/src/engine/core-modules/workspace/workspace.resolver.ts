@@ -516,6 +516,7 @@ export class WorkspaceResolver {
       const systemEnabledProviders: AuthProvidersDTO = {
         google: this.twentyConfigService.get('AUTH_GOOGLE_ENABLED'),
         magicLink: false,
+        keycloak: this.twentyConfigService.get('AUTH_KEYCLOAK_ENABLED'),
         password: this.twentyConfigService.get('AUTH_PASSWORD_ENABLED'),
         microsoft: this.twentyConfigService.get('AUTH_MICROSOFT_ENABLED'),
         sso: [],

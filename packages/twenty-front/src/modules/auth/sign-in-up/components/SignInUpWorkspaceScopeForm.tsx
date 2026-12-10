@@ -1,6 +1,7 @@
 import { StyledOnboardingContentContainer } from '@/auth/components/StyledOnboardingContentContainer';
 import { SignInUpWithCredentials } from '@/auth/sign-in-up/components/internal/SignInUpWithCredentials';
 import { SignInUpWithGoogle } from '@/auth/sign-in-up/components/internal/SignInUpWithGoogle';
+import { SignInUpWithKeycloak } from '@/auth/sign-in-up/components/internal/SignInUpWithKeycloak';
 import { SignInUpWithMicrosoft } from '@/auth/sign-in-up/components/internal/SignInUpWithMicrosoft';
 import { SignInUpWithSso } from '@/auth/sign-in-up/components/internal/SignInUpWithSso';
 import { useHandleResetPassword } from '@/auth/sign-in-up/hooks/useHandleResetPassword';
@@ -38,6 +39,7 @@ export const SignInUpWorkspaceScopeForm = () => {
     shouldOfferBypass && shouldUseBypass
       ? {
           ...workspaceAuthBypassProviders,
+          keycloak: workspaceAuthProviders.keycloak,
           sso: [],
         }
       : workspaceAuthProviders;
@@ -45,6 +47,8 @@ export const SignInUpWorkspaceScopeForm = () => {
   return (
     <>
       <StyledOnboardingContentContainer>
+        {providers.keycloak && <SignInUpWithKeycloak />}
+
         {providers.google && <SignInUpWithGoogle action="join-workspace" />}
 
         {providers.microsoft && (
@@ -53,7 +57,8 @@ export const SignInUpWorkspaceScopeForm = () => {
 
         {providers.sso.length > 0 && <SignInUpWithSso />}
 
-        {(providers.google ||
+        {(providers.keycloak ||
+          providers.google ||
           providers.microsoft ||
           providers.sso.length > 0) &&
         providers.password ? (

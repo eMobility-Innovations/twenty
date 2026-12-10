@@ -16,6 +16,9 @@ export const useHasMultipleAuthMethods = () => {
   if (workspaceAuthProviders.microsoft) {
     enabledMethodsCount++;
   }
+  if (workspaceAuthProviders.keycloak) {
+    enabledMethodsCount++;
+  }
   if (workspaceAuthProviders.password) {
     enabledMethodsCount++;
   }

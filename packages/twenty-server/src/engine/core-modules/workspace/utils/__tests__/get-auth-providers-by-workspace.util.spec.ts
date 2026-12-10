@@ -27,6 +27,7 @@ describe('getAuthProvidersByWorkspace', () => {
       systemEnabledProviders: {
         google: true,
         magicLink: false,
+        keycloak: false,
         password: true,
         microsoft: true,
         sso: [],
@@ -36,6 +37,7 @@ describe('getAuthProvidersByWorkspace', () => {
     expect(result).toEqual({
       google: true,
       magicLink: false,
+      keycloak: false,
       password: true,
       microsoft: false,
       sso: [
@@ -57,6 +59,7 @@ describe('getAuthProvidersByWorkspace', () => {
       systemEnabledProviders: {
         google: true,
         magicLink: false,
+        keycloak: false,
         password: true,
         microsoft: true,
         sso: [],
@@ -66,6 +69,7 @@ describe('getAuthProvidersByWorkspace', () => {
     expect(result).toEqual({
       google: true,
       magicLink: false,
+      keycloak: false,
       password: true,
       microsoft: false,
       sso: [],
@@ -78,6 +82,7 @@ describe('getAuthProvidersByWorkspace', () => {
       systemEnabledProviders: {
         google: true,
         magicLink: false,
+        keycloak: false,
         password: true,
         microsoft: true,
         sso: [],
@@ -87,6 +92,7 @@ describe('getAuthProvidersByWorkspace', () => {
     expect(result).toEqual({
       google: true,
       magicLink: false,
+      keycloak: false,
       password: true,
       microsoft: false,
       sso: [

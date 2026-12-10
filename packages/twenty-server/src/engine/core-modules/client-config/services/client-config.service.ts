@@ -214,6 +214,7 @@ export class ClientConfigService {
         password: this.twentyConfigService.get('AUTH_PASSWORD_ENABLED'),
         microsoft: this.twentyConfigService.get('AUTH_MICROSOFT_ENABLED'),
         sso: [],
+        keycloak: this.twentyConfigService.get('AUTH_KEYCLOAK_ENABLED'),
       },
       signInPrefilled: this.twentyConfigService.get('SIGN_IN_PREFILLED'),
       isMultiWorkspaceEnabled: this.twentyConfigService.get(

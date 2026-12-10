@@ -939,6 +939,7 @@ export type AuthBypassProviders = {
 export type AuthProviders = {
   __typename?: 'AuthProviders';
   google: Scalars['Boolean']['output'];
+  keycloak: Scalars['Boolean']['output'];
   magicLink: Scalars['Boolean']['output'];
   microsoft: Scalars['Boolean']['output'];
   password: Scalars['Boolean']['output'];

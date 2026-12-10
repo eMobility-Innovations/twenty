@@ -1014,7 +1014,10 @@ export class AuthService {
       locale,
       returnToPath,
     }: MicrosoftRequest['user'] | GoogleRequest['user'],
-    authProvider: AuthProviderEnum.Google | AuthProviderEnum.Microsoft,
+    authProvider:
+      | AuthProviderEnum.Google
+      | AuthProviderEnum.Microsoft
+      | AuthProviderEnum.Keycloak,
   ): Promise<string> {
     const email = rawEmail.toLowerCase();
 
@@ -1103,12 +1106,15 @@ export class AuthService {
         billingCheckoutSessionState,
       });
 
-      await this.createSsoConnectedAccountIfFeatureFlagIsOn({
-        workspaceId: workspace.id,
-        userId: user.id,
-        handle: email,
-        authProvider,
-      });
+      // Company login only proves identity; there is no mailbox to connect.
+      if (authProvider !== AuthProviderEnum.Keycloak) {
+        await this.createSsoConnectedAccountIfFeatureFlagIsOn({
+          workspaceId: workspace.id,
+          userId: user.id,
+          handle: email,
+          authProvider,
+        });
+      }
 
       const loginToken = await this.loginTokenService.generateLoginToken(
         user.email,

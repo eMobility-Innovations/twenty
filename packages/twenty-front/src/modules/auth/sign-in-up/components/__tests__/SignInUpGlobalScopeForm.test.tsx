@@ -88,6 +88,7 @@ describe('SignInUpGlobalScopeForm', () => {
     jotaiStore.set(authProvidersState.atom, {
       google: false,
       magicLink: false,
+      keycloak: false,
       microsoft: false,
       password: true,
       sso: [],

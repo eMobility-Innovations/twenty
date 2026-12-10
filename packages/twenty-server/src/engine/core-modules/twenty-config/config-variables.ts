@@ -76,6 +76,63 @@ import {
 export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.ADVANCED_SETTINGS,
+    isSensitive: false,
+    isEnvOnly: true,
+    description: 'Enable company login through Keycloak',
+    type: ConfigVariableType.BOOLEAN,
+  })
+  @IsOptional()
+  AUTH_KEYCLOAK_ENABLED = false;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.ADVANCED_SETTINGS,
+    isSensitive: false,
+    isEnvOnly: true,
+    description:
+      'Keycloak realm URL, e.g. https://auth.example.com/realms/main',
+    type: ConfigVariableType.STRING,
+  })
+  @IsUrl({ require_tld: false, require_protocol: true })
+  @ValidateIf((env) => env.AUTH_KEYCLOAK_ENABLED)
+  AUTH_KEYCLOAK_ISSUER_URL: string;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.ADVANCED_SETTINGS,
+    isSensitive: false,
+    isEnvOnly: true,
+    description: 'Keycloak client ID',
+    type: ConfigVariableType.STRING,
+  })
+  @IsString()
+  @IsNotEmpty()
+  @ValidateIf((env) => env.AUTH_KEYCLOAK_ENABLED)
+  AUTH_KEYCLOAK_CLIENT_ID: string;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.ADVANCED_SETTINGS,
+    isSensitive: true,
+    isEnvOnly: true,
+    description: 'Keycloak client secret',
+    type: ConfigVariableType.STRING,
+  })
+  @IsString()
+  @IsNotEmpty()
+  @ValidateIf((env) => env.AUTH_KEYCLOAK_ENABLED)
+  AUTH_KEYCLOAK_CLIENT_SECRET: string;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.ADVANCED_SETTINGS,
+    isSensitive: false,
+    isEnvOnly: true,
+    description: 'Full URL of /auth/keycloak/redirect on this server',
+    type: ConfigVariableType.STRING,
+  })
+  @IsUrl({ require_tld: false, require_protocol: true })
+  @ValidateIf((env) => env.AUTH_KEYCLOAK_ENABLED)
+  AUTH_KEYCLOAK_CALLBACK_URL: string;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.ADVANCED_SETTINGS,
     description: 'Enable or disable password authentication for users',
     type: ConfigVariableType.BOOLEAN,
   })

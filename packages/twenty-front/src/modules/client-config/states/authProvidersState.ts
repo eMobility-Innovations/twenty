@@ -6,6 +6,7 @@ export const authProvidersState = createAtomState<AuthProviders>({
   defaultValue: {
     google: true,
     magicLink: false,
+    keycloak: false,
     password: true,
     microsoft: false,
     sso: [],

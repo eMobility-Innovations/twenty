@@ -16,6 +16,7 @@ export const mockedPublicWorkspaceDataBySubdomain: GetPublicWorkspaceDataByDomai
       sso: [],
       google: true,
       magicLink: false,
+      keycloak: false,
       password: true,
       microsoft: false,
     },

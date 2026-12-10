@@ -12,6 +12,7 @@ const mockClientConfig = {
   authProviders: {
     google: true,
     magicLink: false,
+    keycloak: false,
     password: true,
     microsoft: false,
     sso: [],

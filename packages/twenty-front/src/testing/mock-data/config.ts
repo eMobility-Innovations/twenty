@@ -11,6 +11,7 @@ export const mockedClientConfig: ClientConfig = {
   authProviders: {
     google: true,
     magicLink: false,
+    keycloak: false,
     password: true,
     microsoft: false,
     sso: [],

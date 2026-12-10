@@ -16,6 +16,8 @@ import { MicrosoftAPIsAuthController } from 'src/engine/core-modules/auth/contro
 import { MicrosoftAuthController } from 'src/engine/core-modules/auth/controllers/microsoft-auth.controller';
 import { OAuthPropagatorController } from 'src/engine/core-modules/auth/controllers/oauth-propagator.controller';
 import { SsoAuthController } from 'src/engine/core-modules/auth/controllers/sso-auth.controller';
+import { KeycloakLoginController } from 'src/engine/core-modules/auth/keycloak-login/keycloak-login.controller';
+import { KeycloakLoginService } from 'src/engine/core-modules/auth/keycloak-login/keycloak-login.service';
 import { AuthSsoService } from 'src/engine/core-modules/auth/services/auth-sso.service';
 import { ConnectedAccountOAuthService } from 'src/engine/core-modules/auth/services/connected-account-oauth.service';
 import { CreateCalendarChannelService } from 'src/engine/core-modules/auth/services/create-calendar-channel.service';
@@ -127,6 +129,7 @@ import { AuthService } from './services/auth.service';
   ],
   controllers: [
     GoogleAuthController,
+    KeycloakLoginController,
     MicrosoftAuthController,
     GoogleAPIsAuthController,
     MicrosoftAPIsAuthController,
@@ -155,6 +158,7 @@ import { AuthService } from './services/auth.service';
     UpdateConnectedAccountOnReconnectService,
     TransientTokenService,
     AuthSsoService,
+    KeycloakLoginService,
   ],
   exports: [
     TokenModule,

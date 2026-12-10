@@ -615,6 +615,13 @@ export const useAuth = () => {
     [buildRedirectUrl, redirect],
   );
 
+  const handleKeycloakLogin = useCallback(
+    (params: { workspaceInviteHash?: string }) => {
+      redirect(buildRedirectUrl('/auth/keycloak', params));
+    },
+    [buildRedirectUrl, redirect],
+  );
+
   const handleGetAuthTokensFromOTP = useCallback(
     async (otp: string, loginToken: string, captchaToken?: string) => {
       const getAuthTokensFromOtpResult = await getAuthTokensFromOtp({
@@ -701,6 +708,7 @@ export const useAuth = () => {
     signInWithCredentials: handleCredentialsSignIn,
     signInWithGoogle: handleGoogleLogin,
     signInWithMicrosoft: handleMicrosoftLogin,
+    signInWithKeycloak: handleKeycloakLogin,
     getAuthTokensFromOTP: handleGetAuthTokensFromOTP,
     getAuthTokensFromTwoFactorAuthenticationRecoveryCode:
       handleGetAuthTokensFromTwoFactorAuthenticationRecoveryCode,

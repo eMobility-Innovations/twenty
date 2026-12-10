@@ -31,6 +31,10 @@ const isAuthEnabledOrThrow = (
   if (provider === AuthProviderEnum.SSO) {
     return true;
   }
+  // Switched on for the whole server through AUTH_KEYCLOAK_ENABLED
+  if (provider === AuthProviderEnum.Keycloak) {
+    return true;
+  }
 
   throw exceptionToThrowCustom;
 };
