@@ -26,6 +26,7 @@ Twenty's normal rules apply: existing members, invited people and approved email
 | `AUTH_KEYCLOAK_ISSUER_URL` | the realm URL |
 | `AUTH_KEYCLOAK_CLIENT_ID` | the Keycloak client |
 | `AUTH_KEYCLOAK_CLIENT_SECRET` | secret; never in git |
+| `OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS` | must include the Keycloak host when it resolves to an internal address (it does from CT175); otherwise Twenty blocks the call and login fails |
 | `AUTH_KEYCLOAK_CALLBACK_URL` | `https://<crm host>/auth/keycloak/redirect` |
 
 The callback URL must be listed on the Keycloak client. Rollback: set
@@ -33,7 +34,7 @@ The callback URL must be listed on the Keycloak client. Rollback: set
 
 ## Not done yet
 
-- No run against a live server and real Keycloak; tests use a local stand-in.
+- Not deployed, and not run against the company Keycloak.
 - `generated-metadata` was edited by hand; regenerate it when a server is running.
 
 ## Blocked on: one Keycloak redirect URI
@@ -50,3 +51,16 @@ Request for someone with access there: declare the existing `twenty-rc` login cl
 
 Also check that realm users carry `email_verified=true`. This login refuses anyone without it,
 because CRM accounts are matched on email.
+
+## Rehearsal, 2026-12-10
+
+A production build ran locally against temporary PostgreSQL, Redis and Keycloak 26, driven by a
+real browser. A new person joined the workspace without an invitation and without admin rights,
+could log in again, and an unverified email was refused. It exposed two faults unit tests missed:
+the untranslated button label (fixed) and the outbound allow-list setting above.
+
+## At switch-over
+
+- Back up the database first.
+- Disable the old `Keycloak` provider in the workspace, or its broken button shows as well.
+- Review the default role: `Member` can permanently delete every record.

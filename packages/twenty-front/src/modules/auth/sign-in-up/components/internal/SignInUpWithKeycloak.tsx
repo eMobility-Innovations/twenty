@@ -6,9 +6,9 @@ import {
   signInUpStepState,
 } from '@/auth/states/signInUpStepState';
 import { AuthenticatedMethod } from '@/auth/types/AuthenticatedMethod';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useLingui } from '@lingui/react/macro';
 import { useParams } from 'react-router-dom';
 import { MainButton } from 'twenty-ui/components/input';
 import { IconLock } from 'twenty-ui/icon';
@@ -17,9 +17,11 @@ import { LastUsedPill } from './LastUsedPill';
 import { SignInUpSeparator } from './SignInUpSeparator';
 import { StyledSsoButtonContainer } from './SignInUpSsoButtonStyles';
 
+// Not in Twenty's translation catalogs, where an unknown message shows as an id.
+const COMPANY_LOGIN_LABEL = doNotTranslate('Continue with company login');
+
 export const SignInUpWithKeycloak = () => {
   const theme = useTheme();
-  const { t } = useLingui();
   const { workspaceInviteHash } = useParams();
   const { signInWithKeycloak } = useAuth();
   const signInUpStep = useAtomStateValue(signInUpStepState);
@@ -42,7 +44,9 @@ export const SignInUpWithKeycloak = () => {
           onClick={handleClick}
           fullWidth
           variant={signInUpStep === SignInUpStep.Init ? 'solid' : 'outline'}
-        >{t`Continue with company login`}</MainButton>
+        >
+          {COMPANY_LOGIN_LABEL}
+        </MainButton>
         {isLastUsed && hasMultipleAuthMethods && <LastUsedPill />}
       </StyledSsoButtonContainer>
       <SignInUpSeparator />
