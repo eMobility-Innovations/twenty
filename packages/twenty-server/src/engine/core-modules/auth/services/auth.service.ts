@@ -1089,12 +1089,21 @@ export class AuthService {
         existingUser,
       );
 
-      await this.checkAccessForSignIn({
-        userData,
-        invitation,
-        workspaceInviteHash,
-        workspace: currentWorkspace,
-      });
+      // Keycloak already decides who has a company login, so when this is on
+      // anyone it vouches for joins with the workspace's default role.
+      const isAdmittedByCompanyLogin =
+        authProvider === AuthProviderEnum.Keycloak &&
+        isDefined(currentWorkspace) &&
+        this.twentyConfigService.get('AUTH_KEYCLOAK_ALLOW_ALL_USERS');
+
+      if (!isAdmittedByCompanyLogin) {
+        await this.checkAccessForSignIn({
+          userData,
+          invitation,
+          workspaceInviteHash,
+          workspace: currentWorkspace,
+        });
+      }
 
       const { user, workspace } = await this.signInUp({
         invitation,

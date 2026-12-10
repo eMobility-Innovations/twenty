@@ -13,14 +13,16 @@ files marked `@license Enterprise`, and the licence check is untouched.
 3. `/auth/keycloak/redirect` checks the attempt and the signed ID token, requires a
    verified email, then calls `AuthService.signInUpWithSocialSso`.
 
-Twenty's normal access rules decide who gets in: existing members, invited people, and
-people whose email domain is approved in the workspace. Nobody else.
+With `AUTH_KEYCLOAK_ALLOW_ALL_USERS=true` everyone with a company login joins the
+workspace with its **default role**, so check that role before switching it on. With it off,
+Twenty's normal rules apply: existing members, invited people and approved email domains.
 
 ## Settings (server environment)
 
 | Variable | Value |
 |---|---|
 | `AUTH_KEYCLOAK_ENABLED` | `true` (default `false`, so the feature is off) |
+| `AUTH_KEYCLOAK_ALLOW_ALL_USERS` | `true` to admit everyone with a company login (default `false`) |
 | `AUTH_KEYCLOAK_ISSUER_URL` | the realm URL |
 | `AUTH_KEYCLOAK_CLIENT_ID` | the Keycloak client |
 | `AUTH_KEYCLOAK_CLIENT_SECRET` | secret; never in git |

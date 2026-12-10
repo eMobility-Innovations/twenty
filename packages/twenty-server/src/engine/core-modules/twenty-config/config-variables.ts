@@ -89,6 +89,17 @@ export class ConfigVariables {
     isSensitive: false,
     isEnvOnly: true,
     description:
+      'Let everyone with a company login join the workspace without an invitation',
+    type: ConfigVariableType.BOOLEAN,
+  })
+  @IsOptional()
+  AUTH_KEYCLOAK_ALLOW_ALL_USERS = false;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.ADVANCED_SETTINGS,
+    isSensitive: false,
+    isEnvOnly: true,
+    description:
       'Keycloak realm URL, e.g. https://auth.example.com/realms/main',
     type: ConfigVariableType.STRING,
   })
