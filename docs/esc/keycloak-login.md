@@ -34,7 +34,9 @@ Rollback: set
 
 ## Not done yet
 
-- Not deployed, and not run against the company Keycloak.
+- A real person completing the login on the live CRM.
+- `esc/rc-own-keycloak-login` is not merged: the fork has no trunk for Twenty 2.57, so production
+  runs this branch. Decide where it lives.
 - `generated-metadata` was edited by hand; regenerate it when a server is running.
 
 ## No Keycloak change needed
@@ -58,3 +60,15 @@ the untranslated button label (fixed) and the outbound allow-list setting above.
 - Back up the database first.
 - Disable the old `Keycloak` provider in the workspace, or its broken button shows as well.
 - Review the default role: `Member` can permanently delete every record.
+
+## Live on the Remote Crew CRM since 2026-12-10
+
+Image `twenty-rc-login:v2.57.1-4f6f15741` on CT175, `/root/twenty-rc`, built from
+`/root/twenty-rc-login-build`. Switched with `esc/rc/switch.sh`; the backup is
+`/root/twenty-rc-backup-20261210T144003Z` (database dump, compose file, `.env`).
+
+Rollback, as root in `/root/twenty-rc`: move `docker-compose.override.yml` away and run
+`docker compose up -d --no-deps server worker`. `upgrade.sh` there changes `TAG`, which the
+override replaces, so rebuild this image for the new version before upgrading.
+
+The old `Keycloak` provider row was left untouched; the sign-in page hides its button.
