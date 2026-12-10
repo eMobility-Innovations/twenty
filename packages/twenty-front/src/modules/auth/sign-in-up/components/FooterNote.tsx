@@ -5,6 +5,9 @@ import { useWorkspaceBypass } from '@/auth/sign-in-up/hooks/useWorkspaceBypass';
 import { getTwentyWebsiteUrl } from '@/auth/utils/getTwentyWebsiteUrl';
 import { useIsCurrentLocationOnAWorkspace } from '@/domain-manager/hooks/useIsCurrentLocationOnAWorkspace';
 import { ONBOARDING_CONTENT_BLOCK_WIDTH } from '@/onboarding/constants/OnboardingContentBlockWidth';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { workspaceAuthProvidersState } from '@/workspace/states/workspaceAuthProvidersState';
+import { useSearchParams } from 'react-router-dom';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledCopyContainer = styled.div`
@@ -63,6 +66,14 @@ export const FooterNote = () => {
 
   const { shouldOfferBypass, shouldUseBypass, enableBypass } =
     useWorkspaceBypass();
+  const [searchParams] = useSearchParams();
+  const workspaceAuthProviders = useAtomStateValue(workspaceAuthProvidersState);
+
+  // With company login on, the backup login is for emergencies only and is
+  // reached through /welcome?emergency-login. It still needs the permission.
+  const isBypassLinkVisible =
+    workspaceAuthProviders?.keycloak !== true ||
+    searchParams.has('emergency-login');
 
   if (!isOnAWorkspace) {
     return (
@@ -90,7 +101,7 @@ export const FooterNote = () => {
 
   return (
     <StyledLinksContainer>
-      {shouldOfferBypass && !shouldUseBypass && (
+      {shouldOfferBypass && !shouldUseBypass && isBypassLinkVisible && (
         <>
           <button type="button" onClick={enableBypass}>
             <Trans>Bypass SSO</Trans>

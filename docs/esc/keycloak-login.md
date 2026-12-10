@@ -34,7 +34,6 @@ Rollback: set
 
 ## Not done yet
 
-- A real person completing the login on the live CRM.
 - `esc/rc-own-keycloak-login` is not merged: the fork has no trunk for Twenty 2.57, so production
   runs this branch. Decide where it lives.
 - `generated-metadata` was edited by hand; regenerate it when a server is running.
@@ -63,7 +62,8 @@ the untranslated button label (fixed) and the outbound allow-list setting above.
 
 ## Live on the Remote Crew CRM since 2026-12-10
 
-Image `twenty-rc-login:v2.57.1-4f6f15741` on CT175, `/root/twenty-rc`, built from
+The first real person logged in at 15:12 UTC that day. First image
+`twenty-rc-login:v2.57.1-4f6f15741` on CT175, `/root/twenty-rc`, built from
 `/root/twenty-rc-login-build`. Switched with `esc/rc/switch.sh`; the backup is
 `/root/twenty-rc-backup-20261210T144003Z` (database dump, compose file, `.env`).
 
@@ -72,3 +72,12 @@ Rollback, as root in `/root/twenty-rc`: move `docker-compose.override.yml` away 
 override replaces, so rebuild this image for the new version before upgrading.
 
 The old `Keycloak` provider row was left untouched; the sign-in page hides its button.
+
+Updates: `esc/rc/package.sh OUT.tgz` here, then `esc/rc/deploy.sh OUT.tgz` on CT175 as root.
+
+## Emergency login
+
+Twenty's own "Bypass SSO" link is hidden while company login is on. If Keycloak is down, open
+`https://rc.crm.fiszu.com/welcome?emergency-login`; the link is back there, for accounts that
+have a password and the bypass permission. Hiding the link is tidiness, not a security control.
+The site's outer login also uses Keycloak, so during a full outage that gate must be passed first.
