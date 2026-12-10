@@ -135,7 +135,7 @@ export class ConfigVariables {
     group: ConfigVariablesGroup.ADVANCED_SETTINGS,
     isSensitive: false,
     isEnvOnly: true,
-    description: 'Full URL of /auth/keycloak/redirect on this server',
+    description: 'Full URL of /auth/oidc/callback on this server',
     type: ConfigVariableType.STRING,
   })
   @IsUrl({ require_tld: false, require_protocol: true })

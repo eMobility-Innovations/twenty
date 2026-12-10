@@ -13,7 +13,7 @@ import {
 } from 'src/engine/core-modules/auth/keycloak-login/keycloak-login.service';
 import { type TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 
-const CALLBACK_URL = 'https://crm.example.com/auth/keycloak/redirect';
+const CALLBACK_URL = 'https://crm.example.com/auth/oidc/callback';
 const CLIENT_ID = 'crm';
 
 const generateRsaKeys = () =>

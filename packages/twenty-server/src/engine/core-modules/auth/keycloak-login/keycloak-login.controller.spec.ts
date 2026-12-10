@@ -11,7 +11,9 @@ const attempt = {
 };
 
 describe('KeycloakLoginController', () => {
+  const next = jest.fn();
   const keycloakLoginService = {
+    isEnabled: jest.fn(),
     startLogin: jest.fn(),
     completeLogin: jest.fn(),
   };
@@ -30,6 +32,7 @@ describe('KeycloakLoginController', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     req = { session: {} };
+    keycloakLoginService.isEnabled.mockReturnValue(true);
     controller = new KeycloakLoginController(
       keycloakLoginService as never,
       authService as never,
@@ -66,18 +69,27 @@ describe('KeycloakLoginController', () => {
     keycloakLoginService.completeLogin.mockResolvedValue({ email: 'a@b.c' });
     authService.signInUpWithSocialSso.mockResolvedValue('/verify?ok');
 
-    await controller.callback({ code: 'c', state: 's' }, req, res);
+    await controller.callback({ code: 'c', state: 's' }, req, res, next);
     expect(authService.signInUpWithSocialSso).toHaveBeenCalledWith(
       { email: 'a@b.c' },
       AuthProviderEnum.Keycloak,
     );
     expect(redirect).toHaveBeenLastCalledWith('/verify?ok');
 
-    await controller.callback({ code: 'c', state: 's' }, req, res);
+    await controller.callback({ code: 'c', state: 's' }, req, res, next);
     expect(authService.signInUpWithSocialSso).toHaveBeenCalledTimes(1);
     expect(redirect).toHaveBeenLastCalledWith(
       '/verify?e=Company login expired, please try again',
     );
+  });
+
+  it('leaves the address to Twenty when company login is off', async () => {
+    keycloakLoginService.isEnabled.mockReturnValue(false);
+
+    await controller.callback({ code: 'c', state: 's' }, req, res, next);
+
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(redirect).not.toHaveBeenCalled();
   });
 
   it('never shows internal error details to the browser', async () => {
@@ -87,7 +99,7 @@ describe('KeycloakLoginController', () => {
     );
     jest.spyOn(controller['logger'], 'error').mockImplementation();
 
-    await controller.callback({ code: 'c', state: 's' }, req, res);
+    await controller.callback({ code: 'c', state: 's' }, req, res, next);
 
     expect(authService.signInUpWithSocialSso).not.toHaveBeenCalled();
     expect(redirect).toHaveBeenCalledWith(

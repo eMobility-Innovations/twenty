@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Logger,
+  Next,
   Query,
   Req,
   Res,
@@ -9,7 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import { type Request, type Response } from 'express';
+import { type NextFunction, type Request, type Response } from 'express';
 import { type SessionData } from 'express-session';
 import { ApiPath, AppPath } from 'twenty-shared/types';
 
@@ -38,7 +39,7 @@ type KeycloakRequest = Request & { session: KeycloakSession };
 const asString = (value: unknown): string | undefined =>
   typeof value === 'string' && value !== '' ? value : undefined;
 
-@Controller(`${ApiPath.Auth}/keycloak`)
+@Controller(ApiPath.Auth)
 @UseFilters(AuthRestApiExceptionFilter)
 @UseGuards(PublicEndpointGuard, NoPermissionGuard)
 export class KeycloakLoginController {
@@ -51,7 +52,7 @@ export class KeycloakLoginController {
     private readonly workspaceDomainsService: WorkspaceDomainsService,
   ) {}
 
-  @Get()
+  @Get('keycloak')
   async start(
     @Query() query: Record<string, unknown>,
     @Req() req: KeycloakRequest,
@@ -85,12 +86,19 @@ export class KeycloakLoginController {
     }
   }
 
-  @Get('redirect')
+  // Keycloak already accepts this address for the CRM's client. This controller
+  // is registered before Twenty's own, and steps aside when it is switched off.
+  @Get('oidc/callback')
   async callback(
     @Query() query: Record<string, string>,
     @Req() req: KeycloakRequest,
     @Res() res: Response,
+    @Next() next: NextFunction,
   ) {
+    if (!this.keycloakLoginService.isEnabled()) {
+      return next();
+    }
+
     try {
       const attempt = req.session.keycloakLogin;
 
