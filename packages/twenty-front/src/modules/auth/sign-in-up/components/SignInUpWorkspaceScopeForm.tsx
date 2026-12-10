@@ -44,6 +44,9 @@ export const SignInUpWorkspaceScopeForm = () => {
         }
       : workspaceAuthProviders;
 
+  // Company login replaces the licensed SSO button, which cannot work here.
+  const hasLicensedSso = providers.sso.length > 0 && !providers.keycloak;
+
   return (
     <>
       <StyledOnboardingContentContainer>
@@ -55,12 +58,12 @@ export const SignInUpWorkspaceScopeForm = () => {
           <SignInUpWithMicrosoft action="join-workspace" />
         )}
 
-        {providers.sso.length > 0 && <SignInUpWithSso />}
+        {hasLicensedSso && <SignInUpWithSso />}
 
         {(providers.keycloak ||
           providers.google ||
           providers.microsoft ||
-          providers.sso.length > 0) &&
+          hasLicensedSso) &&
         providers.password ? (
           <Separator style={{ marginBlock: themeCssVariables.spacing[3] }} />
         ) : null}

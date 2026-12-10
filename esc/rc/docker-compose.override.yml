@@ -1,0 +1,16 @@
+# Sits beside /root/twenty-rc/docker-compose.yml on CT175; Compose merges it automatically.
+# Rollback: move this file away and run `docker compose up -d`.
+services:
+  server:
+    image: twenty-rc-login:${RC_IMAGE_TAG:?RC_IMAGE_TAG must be set in .env}
+    environment: &company-login
+      AUTH_KEYCLOAK_ENABLED: "true"
+      AUTH_KEYCLOAK_ALLOW_ALL_USERS: "true"
+      AUTH_KEYCLOAK_ISSUER_URL: https://auth.fiszu.com/realms/fiszu
+      AUTH_KEYCLOAK_CLIENT_ID: twenty-rc
+      AUTH_KEYCLOAK_CLIENT_SECRET: ${AUTH_KEYCLOAK_CLIENT_SECRET:?must be set in .env}
+      AUTH_KEYCLOAK_CALLBACK_URL: https://rc.crm.fiszu.com/auth/oidc/callback
+      OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS: auth.fiszu.com
+  worker:
+    image: twenty-rc-login:${RC_IMAGE_TAG:?RC_IMAGE_TAG must be set in .env}
+    environment: *company-login
