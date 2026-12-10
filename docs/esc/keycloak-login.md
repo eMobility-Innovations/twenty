@@ -34,8 +34,8 @@ Rollback: set
 
 ## Not done yet
 
-- `esc/rc-own-keycloak-login` is not merged: the fork has no trunk for Twenty 2.57, so production
-  runs this branch. Decide where it lives.
+- The home branch is `rc/main` (the fork's default branch tracks the ESC CRM on an older Twenty).
+  It sits at the deployed commit; production runs an image built from that commit, not from the ref.
 - `generated-metadata` was edited by hand; regenerate it when a server is running.
 
 ## No Keycloak change needed
