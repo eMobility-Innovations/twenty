@@ -150,6 +150,17 @@ else
   guard_unreachable "gitleaks scanner" "python3 or guard unavailable at $GITLEAKS_GUARD"
 fi
 
+# Two paths differing only in case are one file on macOS/Windows disks: a checkout
+# silently loses one, and `./Name` imports resolve to the wrong module (Nexus
+# 2026-11-25, tsc TS1149 on a Mac only). New or grown collisions are refused here,
+# once, for every repo; an existing one only warns so it never blocks unrelated work.
+CASE_GUARD="$(_policy_bin case-collision-guard.py)"
+if [ "$HAVE_PY3" -eq 1 ] && [ -f "$CASE_GUARD" ]; then
+  python3 "$CASE_GUARD" --repo "$ROOT" </dev/null || exit 1
+else
+  guard_unreachable "case-collision guard" "python3 or guard unavailable at $CASE_GUARD"
+fi
+
 # Runtime-less fallback; the integration test pins the embedded rows to the JSON.
 _td_embedded_exempt() {
   local url nwo row_repo row_email candidate
@@ -780,6 +791,18 @@ elif ! python3 "$CONFLICT_GUARD" --check "$ROOT"; then
   exit 1
 fi
 
+# ── the brand-spelling gate — the company is "Escooter Clinic", two words ──
+# Operator ruling 2026-11-15: the one-piece mixed-case spelling had spread into gateway
+# labels every MCP answer carried, a Psono login title, docs and a manifest note. STAGED
+# files only, exactly like the conflict-marker gate above; `--all` is the audit sweep.
+BRAND_GUARD="$(_policy_bin brand-spelling-guard.py)"
+if [ -z "$HOME_DIR" ] || [ "$HAVE_PY3" -eq 0 ] || [ ! -f "$BRAND_GUARD" ]; then
+  guard_unreachable "brand-spelling gate — the one that refuses the misspelled company name" \
+                    "not found at $BRAND_GUARD"
+elif ! python3 "$BRAND_GUARD" --check "$ROOT"; then
+  exit 1
+fi
+
 # ── the mutation-residue gate — a DELIBERATELY BROKEN guard must not reach the trunk ──
 # A mutation harness edits a real source file to prove the suite notices a guard going
 # away. The edit is meant to be transient. It is not always: run-tests.sh kills a timed-out
@@ -1110,47 +1133,11 @@ if [ "$_b32_hits" -gt 0 ]; then
   fi
 fi
 
-# ── THE SUITE-DURATION CEILING — one budget, every repo, not raisable ────────
-#
-# THE OPERATOR'S INSTRUCTION, 2026-09-25: "NO LIMIT INCREASES, get your code OPTIMISED and
-# fit within limits... WE NEED TO ENFORCE COMPATIBILITY AND EFFECTIVENESS AND ECONOMY AT A
-# SINGLE CHOKE POINT". PFM_MERGE_SUITE_TIMEOUT had been raised twice and a third was being
-# asked for. A raise is invisible to everyone except the next person who waits.
-#
-# WHY HERE AND NOT IN THE PER-REPO HOOK. This rail runs from the policy runtime for every
-# repo, so the ceiling reaches all of them the moment the runtime converges — no repo has to
-# refresh its own `.githooks/pre-push` first. Adding it as a TEMPLATE capability instead is
-# what caused the 2026-09-25 lockout: 529 gated checkouts lacked the new capability and
-# their pushes were refused for not having it.
-#
-# INERT TODAY. `policy/suite-duration-ceiling.json` ships `armed: false`, so this prints and
-# exits 0 — three repos are over the proposed 900s and arming on landing would refuse their
-# commits before anyone had a chance to optimise. Arming is a separate, reviewable commit.
-# An UNMEASURED repo is UNKNOWN and is never refused and never called compliant.
-SUITE_CEILING="$(_policy_bin suite-duration-guard.py)"
-if [ -z "$HOME_DIR" ] || [ "$HAVE_PY3" -eq 0 ] || [ ! -f "$SUITE_CEILING" ]; then
-  guard_unreachable "suite-duration ceiling — the one that refuses a suite nobody optimised" \
-                    "not found at $SUITE_CEILING"
-else
-  # 🔴 THE REPO'S NAME, NOT THE DIRECTORY'S. `basename "$ROOT"` was wrong and was caught
-  # by running the rail for real: in a worktree it answers `ccp-suite-ceiling`, so the guard
-  # looked up a name no measurement exists for and reported UNKNOWN. Most commits in this
-  # estate are made from worktrees, so that is the ceiling blind exactly where it is needed.
-  # The REMOTE names the repository, and it is the same for every worktree of it.
-  _sdc_url="$(git -C "$ROOT" config --get remote.origin.url 2>/dev/null)"
-  _sdc_name="$(basename "${_sdc_url%.git}")"
-  [ -n "$_sdc_name" ] || _sdc_name="$(basename "$ROOT")"
-  # ⛔ REPORT ONLY HERE, FOREVER, AND NOT BECAUSE THE DECLARATION IS INERT.
-  # This rail runs at COMMIT time, where the only measurement available is the median of
-  # past primes -- 402 samples at 1110s for ccp. A session that had just optimised the
-  # suite to 600s would still be judged on those 402, and the only thing that records a new
-  # measurement is a prime, which needs a merge, which needs this commit. That is a
-  # deadlock of exactly the shape the 2026-09-25 gate lockout had.
-  # The ceiling REFUSES at the MERGE, in policies/merge-result.py, against the suite
-  # duration the prime measured for THAT TREE. `|| true` is the whole of this comment made
-  # executable, and test_the_precommit_rail_can_never_refuse pins it.
-  python3 "$SUITE_CEILING" --check "$_sdc_name" || true
-fi
+# ── NO COMMIT-TIME SUITE-DURATION REPORT (D38-14, operator-approved 2026-11-22) ──
+# The report-only suite-duration-ceiling check that ran here ("report only here, for
+# ever") is dropped: it refused nothing by design and printed a number from past
+# primes on every commit. Suite duration is judged where it is measured — the runner's
+# per-repo ratchet (`bin/suite_duration_ratchet.py`) and the train.
 
 # NO-OP WHEN THIS FILE IS RUN AS A SUBPROCESS, and that is not an oversight: a
 # child cannot unset a variable in its parent. It is load-bearing only where these
