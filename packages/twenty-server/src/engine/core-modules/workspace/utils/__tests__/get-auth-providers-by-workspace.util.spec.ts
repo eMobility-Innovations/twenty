@@ -53,6 +53,30 @@ describe('getAuthProvidersByWorkspace', () => {
     });
   });
 
+  it('passes the system-wide company (keycloak) flag straight through', () => {
+    const base = {
+      google: false,
+      magicLink: false,
+      password: false,
+      microsoft: false,
+      sso: [],
+    };
+
+    expect(
+      getAuthProvidersByWorkspace({
+        workspace: { ...mockWorkspace, workspaceSsoIdentityProviders: [] },
+        systemEnabledProviders: { ...base, keycloak: true },
+      }).keycloak,
+    ).toBe(true);
+
+    expect(
+      getAuthProvidersByWorkspace({
+        workspace: { ...mockWorkspace, workspaceSsoIdentityProviders: [] },
+        systemEnabledProviders: { ...base, keycloak: false },
+      }).keycloak,
+    ).toBe(false);
+  });
+
   it('should handle workspace with no SSO providers', () => {
     const result = getAuthProvidersByWorkspace({
       workspace: { ...mockWorkspace, workspaceSsoIdentityProviders: [] },
