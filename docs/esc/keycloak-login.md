@@ -35,3 +35,18 @@ The callback URL must be listed on the Keycloak client. Rollback: set
 
 - No run against a live server and real Keycloak; tests use a local stand-in.
 - `generated-metadata` was edited by hand; regenerate it when a server is running.
+
+## Blocked on: one Keycloak redirect URI
+
+The realm client `twenty-rc` accepts only `https://rc.crm.fiszu.com/auth/oidc/callback`
+(measured 2026-12-10: the new address returns `Invalid parameter: redirect_uri`, the old one
+shows the login form). Clients are declared in `eMobility-Innovations/keycloak-client-manifest`,
+where `twenty-rc` is not declared yet, see that repository's
+`docs/finds/2026-11-22_twenty-esc-and-twenty-rc-clients-undeclared.md`.
+
+Request for someone with access there: declare the existing `twenty-rc` login client, tier
+`none`, keeping its secret and its current redirect URI, and **add**
+`https://rc.crm.fiszu.com/auth/keycloak/redirect`.
+
+Also check that realm users carry `email_verified=true`. This login refuses anyone without it,
+because CRM accounts are matched on email.
