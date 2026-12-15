@@ -1,5 +1,9 @@
 /// <reference types="vite/client" />
 
+import {
+  SUPPLIER_PRODUCT_OBJECT_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_RANK_ISSUE_FIELD_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/module-identifiers';
 import { MANAGER_ROLE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import ecomRoleDefinition from 'src/roles/ecom.role';
 import managerRoleDefinition from 'src/roles/manager.role';
@@ -40,8 +44,9 @@ describe('manager role', () => {
     );
   });
 
-  it('should grant read, create, update and soft delete without destroy or overrides', () => {
-    expect(config.recordsPermissions).toStrictEqual({
+  it('should grant read, create, update and soft delete without destroy, and lock only the rank problem', () => {
+    const { objects, ...roleWide } = config.recordsPermissions;
+    expect(roleWide).toStrictEqual({
       canReadAllRecords: true,
       canCreateAllRecords: true,
       canUpdateAllRecords: true,
@@ -49,6 +54,18 @@ describe('manager role', () => {
       canDestroyAllRecords: false,
     });
     expect(config).not.toHaveProperty('uneditableFields');
+    // The one override (RM #30800): twenty-ingest writes the rank problem, no person does.
+    expect(objects).toStrictEqual([
+      {
+        objectUniversalIdentifier: SUPPLIER_PRODUCT_OBJECT_UNIVERSAL_IDENTIFIER,
+        canReadAllRecords: true,
+        canCreateAllRecords: true,
+        canUpdateAllRecords: true,
+        canSoftDeleteAllRecords: true,
+        canDestroyAllRecords: false,
+        uneditableFields: [SUPPLIER_PRODUCT_RANK_ISSUE_FIELD_UNIVERSAL_IDENTIFIER],
+      },
+    ]);
   });
 
   it('should have a different identifier from Ecom and no duplicate role labels', () => {

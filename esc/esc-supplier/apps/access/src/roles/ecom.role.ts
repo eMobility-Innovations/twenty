@@ -15,6 +15,7 @@ import {
   SUPPLIER_LIFECYCLE_TRIAGE_SCORE_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_OBJECT_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_OBJECT_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_RANK_ISSUE_FIELD_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/module-identifiers';
 import { ECOM_ROLE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 
@@ -148,6 +149,8 @@ export default defineRole({
         canCreateAllRecords: true,
         canUpdateAllRecords: true,
         ...NEVER_DELETES,
+        // priorityRank is Ecom's to edit; the rank problem is written by twenty-ingest only.
+        uneditableFields: [SUPPLIER_PRODUCT_RANK_ISSUE_FIELD_UNIVERSAL_IDENTIFIER],
       },
     ],
   },

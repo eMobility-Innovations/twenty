@@ -20,6 +20,8 @@ so one row is kept per supplier and supplier code. The app has not yet been appl
 | `availabilityQty` | number | Units the supplier says it has; empty means unknown |
 | `inStock` | select | Whether the supplier has it in stock; Yes / No / Unknown, default Unknown; for suppliers that give no quantity |
 | `leadTimeDays` | number | Whole days from order to dispatch by the supplier |
+| `priorityRank` | number | Which offer of one SKU is tried first: whole number, 1 or more, 1 = first; empty = not ranked. Ecom edits it, Member reads it. Twenty has no minimum on a number field, so the bound is kept by the writers |
+| `rankIssue` | select | `DUPLICATE` or `MISSING`; written by twenty-ingest only, read-only for every role a person holds; empty = no problem |
 | `atlasNeedsReview` | boolean | Written only by the PIM sync (Volkanos adapter): yes while the row is live here but its product is rejected in PIM Atlas. Atlas never revives a rejected product by itself (entirius/entirius-django-atlas#8), so Ecom restores it in Atlas by hand; the next full read (nightly) clears the flag. Default no |
 | `productKey` | text, unique | The text `<the supplier's pimSupplierIdx>:<supplierCode>`; the one unique field, by which a CSV import finds an existing row |
 | `notes` | text | Free text on this product |
@@ -43,6 +45,8 @@ The object has no `source` field.
 | **Products without a key** | `productKey` is empty **and** `archivedAt` is empty | name, supplier, supplierCode, sku, cost, costValidFrom, productKey |
 | **Archived supplier products** | `archivedAt` is not empty | name, supplier, supplierCode, sku, archivedAt |
 | **Products needing Atlas review** | `atlasNeedsReview` is yes **and** `archivedAt` is empty | name, supplier, supplierCode, sku, cost |
+| **Supplier products by SKU (ranked)** | `archivedAt` is empty; sorted by `sku`, then `priorityRank`, both ascending | name, supplier, sku, priorityRank, cost, leadTimeDays |
+| **Rank problems** | `rankIssue` is not empty | name, supplier, sku, priorityRank, rankIssue |
 
 One navigation menu item, **Supplier products**, opens the first view.
 

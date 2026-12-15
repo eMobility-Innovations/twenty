@@ -30,6 +30,15 @@ import archivedSupplierProducts from 'src/views/archived-supplier-products.view'
 import productsWithoutACost from 'src/views/products-without-a-cost.view';
 import productsWithoutAKey from 'src/views/products-without-a-key.view';
 import supplierProductsView from 'src/views/supplier-products.view';
+import rankProblems from 'src/views/rank-problems.view';
+import supplierProductsRanked from 'src/views/supplier-products-ranked.view';
+import { ViewSortDirection } from 'twenty-sdk/define';
+import {
+  SUPPLIER_PRODUCT_RANK_ISSUE_FIELD_UNIVERSAL_IDENTIFIER as RANK_ISSUE_ID,
+  SUPPLIER_PRODUCT_PRIORITY_RANK_FIELD_UNIVERSAL_IDENTIFIER as PRIORITY_RANK_ID,
+  SUPPLIER_PRODUCT_ARCHIVED_AT_FIELD_UNIVERSAL_IDENTIFIER as ARCHIVED_AT_ID,
+  SUPPLIER_PRODUCT_SKU_FIELD_UNIVERSAL_IDENTIFIER as SKU_ID,
+} from 'src/constants/universal-identifiers';
 import { describe, expect, it } from 'vitest';
 
 // Only what these tests read. defineObject returns a wide config; the tests pin a slice of it.
@@ -61,6 +70,8 @@ const fieldTypeCases: [string, FieldType][] = [
   ['productKey', FieldType.TEXT],
   ['notes', FieldType.TEXT],
   ['archivedAt', FieldType.DATE_TIME],
+  ['priorityRank', FieldType.NUMBER],
+  ['rankIssue', FieldType.SELECT],
 ];
 
 describe('products module object', () => {
@@ -86,6 +97,8 @@ describe('products module object', () => {
       'productKey',
       'notes',
       'archivedAt',
+      'priorityRank',
+      'rankIssue',
     ]);
   });
 
@@ -297,5 +310,49 @@ describe('products navigation', () => {
     expect(item.errors).toEqual([]);
     expect(item.config.name).toBe('supplierProducts');
     expect(item.config.viewUniversalIdentifier).toBe(SUPPLIER_PRODUCTS_VIEW_UNIVERSAL_IDENTIFIER);
+  });
+});
+
+describe('supplier product ranking (RM #30800)', () => {
+  it('should keep priorityRank an optional whole number under its fixed name and label', () => {
+    expect(objectField(supplierProduct, 'priorityRank')).toMatchObject({
+      type: FieldType.NUMBER,
+      label: 'Priority (1 = first)',
+      isNullable: true,
+      defaultValue: null,
+      universalSettings: { dataType: 'int' },
+    });
+  });
+
+  it('should keep rankIssue an optional select of exactly DUPLICATE and MISSING', () => {
+    const field = objectField(supplierProduct, 'rankIssue');
+    expect(field).toMatchObject({ type: FieldType.SELECT, label: 'Rank problem', isNullable: true, defaultValue: null });
+    expect((field?.options ?? []).map((option) => option.value)).toEqual(['DUPLICATE', 'MISSING']);
+  });
+
+  it('should list the in-use offers sorted by sku and then priorityRank, both ascending', () => {
+    expect(supplierProductsRanked.errors).toEqual([]);
+    expect(supplierProductsRanked.config.name).toBe('Supplier products by SKU (ranked)');
+    expect((supplierProductsRanked.config.sorts ?? []).map((sort) => [sort.fieldMetadataUniversalIdentifier, sort.direction])).toEqual([
+      [SKU_ID, ViewSortDirection.ASC],
+      [PRIORITY_RANK_ID, ViewSortDirection.ASC],
+    ]);
+    expect((supplierProductsRanked.config.filters ?? []).map((filter) => [filter.fieldMetadataUniversalIdentifier, filter.operand])).toEqual([
+      [ARCHIVED_AT_ID, ViewFilterOperand.IS_EMPTY],
+    ]);
+    expect((supplierProductsRanked.config.fields ?? []).map((field) => field.fieldMetadataUniversalIdentifier)).toEqual(
+      expect.arrayContaining([SKU_ID, PRIORITY_RANK_ID]),
+    );
+  });
+
+  it('should show the rank problems: rankIssue is not empty', () => {
+    expect(rankProblems.errors).toEqual([]);
+    expect(rankProblems.config.name).toBe('Rank problems');
+    expect((rankProblems.config.filters ?? []).map((filter) => [filter.fieldMetadataUniversalIdentifier, filter.operand])).toEqual([
+      [RANK_ISSUE_ID, ViewFilterOperand.IS_NOT_EMPTY],
+    ]);
+    expect((rankProblems.config.fields ?? []).map((field) => field.fieldMetadataUniversalIdentifier)).toEqual(
+      expect.arrayContaining([RANK_ISSUE_ID, PRIORITY_RANK_ID, SKU_ID]),
+    );
   });
 });
