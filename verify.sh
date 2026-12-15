@@ -8,6 +8,9 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
+echo "gate: GitHub Actions workflows must remain absent"
+./check-no-workflows.sh
+
 FORK_SERVER_SPECS=(
   src/engine/core-modules/auth/keycloak-login/keycloak-login-access.spec.ts
   src/engine/core-modules/auth/keycloak-login/keycloak-login.controller.spec.ts
