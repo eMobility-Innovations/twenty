@@ -1,0 +1,55 @@
+# THE REPO CONTRACT for rc/main, the Remote Crew CRM trunk of this fork.
+# rc/main tracks upstream twentyhq/twenty directly (not the emobility-unity line) plus the
+# fork's own commits; ./verify.sh runs the fork's specs through Nx on the gate runner.
+
+[repo]
+name         = "twenty"
+what_it_is   = "An open-source CRM monorepo (Nx workspace) — a self-hostable CRM platform with a React frontend, NestJS backend, PostgreSQL database, and tooling for building custom CRM apps as code."
+what_it_does = """
+Provides the building blocks of a custom CRM — objects, views, workflows, and agents —
+that technical teams can build, ship, and version like the rest of their stack. It is
+deployed via Docker Compose (Postgres + Redis + server + worker in a single image or
+split services) and is also offered as cloud-hosted workspaces at twenty.com.
+
+If it stopped running, the estate loses the CRM application itself — the object model,
+GraphQL API, background job processing (BullMQ), and frontend UI — and the only fallback
+is rebuilding the entire CRM from scratch. The deployment fork (this checkout) also loses
+its local gate (./verify.sh) that prevents GitHub Actions workflows from creeping back in
+after upstream merges.
+
+The removed upstream automation — 35 GitHub Actions workflows for linting, type checking,
+unit/integration/E2E tests, builds, API compatibility, Docker Compose, releases,
+translation sync, PR comments, bots, and preview environments — belongs to upstream's
+development process and is deliberately not run by this fork. See README.md,
+\"eMobility-Innovations local gate\" section, and docs/UPSTREAM-DIVERGENCE.md for the
+full divergence inventory.
+"""
+owner        = "patryk@escooterclinic.co.uk"
+status       = "active"
+
+[rules]
+must = [
+  "Every push and merge into rc/main runs ./verify.sh through the tracked .githooks/pre-push shim (.githooks/pre-push)",
+  "The fork's own server specs run through Nx with Jest, not a hand-rolled runner (verify.sh, nx test twenty-server)",
+  "Keycloak company login is the fork's code and stays covered by its specs (packages/twenty-server/src/engine/core-modules/auth/keycloak-login/*.spec.ts)",
+  "Dependencies install from the committed lockfile only (verify.sh, yarn install --immutable)",
+]
+
+[tests]
+command = "./verify.sh"
+suite   = "packages/twenty-server/src/engine/core-modules/"
+covers  = """
+The fork's own twenty-server Jest specs, run through `nx test twenty-server` with a
+--testPathPattern naming them: keycloak-login.service.spec.ts and
+keycloak-login.controller.spec.ts pin the Keycloak company-login flow (callback address,
+provider passthrough, who may join when it is switched on); keycloak-login-access.spec.ts
+pins the access decision; workspace.validate.spec.ts and
+get-auth-providers-by-workspace.util.spec.ts pin that the company-login provider is
+exposed per workspace; client-config.controller.spec.ts pins that the client config
+carries the new flag. External identity providers are stubbed, so the verdict is the same
+on the gate runner as on a workstation. Upstream's own monorepo suite is upstream's CI.
+"""
+
+[runner]
+# package.json requires node ^26.5.1 and yarn 4 via corepack (packageManager field).
+toolchains = ["node@26.13.1"]
