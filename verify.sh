@@ -17,6 +17,9 @@ FORK_SERVER_SPECS=(
   src/engine/core-modules/workspace/utils/__tests__/get-auth-providers-by-workspace.util.spec.ts
 )
 
+# Nx otherwise calls cloud.nx.app, which the gate runner's egress policy refuses.
+export NX_NO_CLOUD=true
+
 echo "gate: install the workspace from the lockfile"
 corepack enable >/dev/null 2>&1 || true
 yarn install --immutable --mode=skip-build
