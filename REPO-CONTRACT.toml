@@ -6,23 +6,15 @@
 name         = "twenty"
 what_it_is   = "An open-source CRM monorepo (Nx workspace) — a self-hostable CRM platform with a React frontend, NestJS backend, PostgreSQL database, and tooling for building custom CRM apps as code."
 what_it_does = """
-Provides the building blocks of a custom CRM — objects, views, workflows, and agents —
-that technical teams can build, ship, and version like the rest of their stack. It is
-deployed via Docker Compose (Postgres + Redis + server + worker in a single image or
-split services) and is also offered as cloud-hosted workspaces at twenty.com.
+rc/main is the Remote Crew CRM trunk: upstream twentyhq/twenty at the deployed commit plus
+this fork's Keycloak company login. esc/rc/package.sh packages it and esc/rc/deploy.sh
+builds and swaps the server and worker images on CT175, rolling back by itself when the
+server is unhealthy or client-config stops advertising Keycloak.
 
-If it stopped running, the estate loses the CRM application itself — the object model,
-GraphQL API, background job processing (BullMQ), and frontend UI — and the only fallback
-is rebuilding the entire CRM from scratch. The deployment fork (this checkout) also loses
-its local gate (./verify.sh) that prevents GitHub Actions workflows from creeping back in
-after upstream merges.
-
-The removed upstream automation — 35 GitHub Actions workflows for linting, type checking,
-unit/integration/E2E tests, builds, API compatibility, Docker Compose, releases,
-translation sync, PR comments, bots, and preview environments — belongs to upstream's
-development process and is deliberately not run by this fork. See README.md,
-\"eMobility-Innovations local gate\" section, and docs/UPSTREAM-DIVERGENCE.md for the
-full divergence inventory.
+If it stopped running, Remote Crew loses its CRM — contacts, companies, the sales
+pipeline and the GraphQL/REST API — and staff lose the company login that replaces
+per-user passwords. Upstream's own GitHub Actions do not run in this org; this branch's
+gate is ./verify.sh on the shared gate runner.
 """
 owner        = "patryk@escooterclinic.co.uk"
 status       = "active"
