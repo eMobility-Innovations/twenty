@@ -1,0 +1,47 @@
+# THE REPO CONTRACT for rc/main, the Remote Crew CRM trunk of this fork.
+# rc/main tracks upstream twentyhq/twenty directly (not the emobility-unity line) plus the
+# fork's own commits; ./verify.sh runs the fork's specs through Nx on the gate runner.
+
+[repo]
+name         = "twenty"
+what_it_is   = "An open-source CRM monorepo (Nx workspace) — a self-hostable CRM platform with a React frontend, NestJS backend, PostgreSQL database, and tooling for building custom CRM apps as code."
+what_it_does = """
+rc/main is the Remote Crew CRM trunk: upstream twentyhq/twenty at the deployed commit plus
+this fork's Keycloak company login. esc/rc/package.sh packages it and esc/rc/deploy.sh
+builds and swaps the server and worker images on CT175, rolling back by itself when the
+server is unhealthy or client-config stops advertising Keycloak.
+
+If it stopped running, Remote Crew loses its CRM — contacts, companies, the sales
+pipeline and the GraphQL/REST API — and staff lose the company login that replaces
+per-user passwords. Upstream's own GitHub Actions do not run in this org; this branch's
+gate is ./verify.sh on the shared gate runner.
+"""
+owner        = "patryk@escooterclinic.co.uk"
+status       = "active"
+
+[rules]
+must = [
+  "Every push and merge into rc/main runs ./verify.sh through the tracked .githooks/pre-push shim (.githooks/pre-push)",
+  "The fork's own server specs run with Jest under twenty-server's own jest.config.mjs, after Nx builds twenty-shared, twenty-emails and twenty-client-sdk (verify.sh, FORK_SERVER_SPECS)",
+  "Keycloak company login is the fork's code and stays covered by its specs (packages/twenty-server/src/engine/core-modules/auth/keycloak-login/*.spec.ts)",
+  "Dependencies install from the committed lockfile only (verify.sh, yarn install --immutable)",
+]
+
+[tests]
+command = "./verify.sh"
+suite   = "packages/twenty-server/src/engine/core-modules/"
+covers  = """
+The fork's own twenty-server Jest specs, listed by path in verify.sh (FORK_SERVER_SPECS)
+and run with the package's jest.config.mjs after Nx builds twenty-shared, twenty-emails and twenty-client-sdk: keycloak-login.service.spec.ts and
+keycloak-login.controller.spec.ts pin the Keycloak company-login flow (callback address,
+provider passthrough, who may join when it is switched on); keycloak-login-access.spec.ts
+pins the access decision; workspace.validate.spec.ts and
+get-auth-providers-by-workspace.util.spec.ts pin that the company-login provider is
+exposed per workspace; client-config.controller.spec.ts pins that the client config
+carries the new flag. External identity providers are stubbed, so the verdict is the same
+on the gate runner as on a workstation. Upstream's own monorepo suite is upstream's CI.
+"""
+
+[runner]
+# package.json requires node ^26.5.1 and yarn 4 via corepack (packageManager field).
+toolchains = ["node@26.13.1"]
