@@ -23,8 +23,8 @@ yarn install --immutable --mode=skip-build
 
 # `nx test` ignores --testPathPattern here and runs the whole package, so Nx builds what
 # the specs import and Jest runs the named files with the package's own config.
-echo "gate: build twenty-shared (nx)"
-npx nx build twenty-shared --skip-nx-cache
+echo "gate: build the workspace packages the specs import (nx)"
+npx nx run-many -t build -p twenty-shared twenty-emails --skip-nx-cache
 
 echo "gate: the fork's twenty-server specs"
 for spec in "${FORK_SERVER_SPECS[@]}"; do
