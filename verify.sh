@@ -502,12 +502,22 @@ if [ -n "${DIFF_RANGE:-}" ]; then
 # 22 others with a checkout carry no path allowlist at all, and the three that do
 # (docuseal-full, chatwoot, twenty) are all vendored upstream forks. All three were widened
 # in the same pass, so this does not come back one repo at a time.
+# Added 2026-12-15: rc/schema/ holds the one-off scripts that changed the Remote Crew CRM's live
+# schema, kept as its record. They are run by hand on CT175, so the gate is that each one parses.
+rc_schema_bad=0
+for script in rc/schema/*.cjs; do
+  [ -e "$script" ] || continue
+  node --check "$script" || { echo "rc-schema: $script does not parse" >&2; rc_schema_bad=1; }
+done
+[ "$rc_schema_bad" -eq 0 ] || exit 1
+echo "rc-schema: every rc/schema script parses — good."
+
 unexpected="$({
   git diff --name-only "$DIFF_RANGE"
   git diff --name-only
   git diff --cached --name-only
   git ls-files --others --exclude-standard
-} | sort -u | grep -Ev '^($|\.fleet-build-root|\.upstream-sync|\.githooks/pre-push(\.vendored|\.local)?|\.githooks/pre-commit|\.sync-upstream\.conf|README\.md|REPO-CONTRACT\.toml|check-no-workflows\.sh|docs/UPSTREAM-DIVERGENCE\.md|install-hooks\.sh|sync-upstream\.sh|verify\.sh|\.github/workflows/.*|docs/esc-onboarding-wizard\.md|docs/handovers/.*\.md|docs/preflight/.*\.md|esc/.*|scripts/PATCH_MANIFEST\.md|scripts/esc-modified-files\.txt|scripts/verify-esc-[a-z-]+\.sh|\.gitignore|packages/twenty-server/src/engine/core-modules/esc-onboarding/.*|packages/twenty-server/src/database/typeorm/core/migrations/common/[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/2-0/2-0-instance-command-fast-[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/instance-commands\.constant\.ts|packages/twenty-shared/src/types/FeatureFlagKey\.ts|packages/twenty-server/src/engine/core-modules/core-engine\.module\.ts|packages/twenty-server/src/engine/twenty-orm/entity-manager/workspace-entity-manager\.spec\.ts|\.openapi-policy\.toml|todo/.*\.md|package\.json|yarn\.lock|packages/twenty-server/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/yarn\.lock)$' || true)"
+} | sort -u | grep -Ev '^($|\.fleet-build-root|\.upstream-sync|\.githooks/pre-push(\.vendored|\.local)?|\.githooks/pre-commit|\.sync-upstream\.conf|README\.md|REPO-CONTRACT\.toml|check-no-workflows\.sh|docs/UPSTREAM-DIVERGENCE\.md|install-hooks\.sh|sync-upstream\.sh|verify\.sh|\.github/workflows/.*|docs/esc-onboarding-wizard\.md|docs/handovers/.*\.md|docs/preflight/.*\.md|esc/.*|scripts/PATCH_MANIFEST\.md|scripts/esc-modified-files\.txt|scripts/verify-esc-[a-z-]+\.sh|\.gitignore|packages/twenty-server/src/engine/core-modules/esc-onboarding/.*|packages/twenty-server/src/database/typeorm/core/migrations/common/[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/2-0/2-0-instance-command-fast-[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/instance-commands\.constant\.ts|packages/twenty-shared/src/types/FeatureFlagKey\.ts|packages/twenty-server/src/engine/core-modules/core-engine\.module\.ts|packages/twenty-server/src/engine/twenty-orm/entity-manager/workspace-entity-manager\.spec\.ts|rc/schema/[a-z-]+\.cjs|rc/schema/README\.md|\.openapi-policy\.toml|todo/.*\.md|package\.json|yarn\.lock|packages/twenty-server/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/yarn\.lock)$' || true)"
 
 if [ -n "$unexpected" ]; then
   {
