@@ -22,7 +22,7 @@ status       = "active"
 [rules]
 must = [
   "Every push and merge into rc/main runs ./verify.sh through the tracked .githooks/pre-push shim (.githooks/pre-push)",
-  "The fork's own server specs run with Jest under twenty-server's own jest.config.mjs, after Nx builds twenty-shared and twenty-emails (verify.sh, FORK_SERVER_SPECS)",
+  "The fork's own server specs run with Jest under twenty-server's own jest.config.mjs, after Nx builds twenty-shared, twenty-emails and twenty-client-sdk (verify.sh, FORK_SERVER_SPECS)",
   "Keycloak company login is the fork's code and stays covered by its specs (packages/twenty-server/src/engine/core-modules/auth/keycloak-login/*.spec.ts)",
   "Dependencies install from the committed lockfile only (verify.sh, yarn install --immutable)",
 ]
@@ -32,7 +32,7 @@ command = "./verify.sh"
 suite   = "packages/twenty-server/src/engine/core-modules/"
 covers  = """
 The fork's own twenty-server Jest specs, listed by path in verify.sh (FORK_SERVER_SPECS)
-and run with the package's jest.config.mjs after Nx builds twenty-shared and twenty-emails: keycloak-login.service.spec.ts and
+and run with the package's jest.config.mjs after Nx builds twenty-shared, twenty-emails and twenty-client-sdk: keycloak-login.service.spec.ts and
 keycloak-login.controller.spec.ts pin the Keycloak company-login flow (callback address,
 provider passthrough, who may join when it is switched on); keycloak-login-access.spec.ts
 pins the access decision; workspace.validate.spec.ts and
