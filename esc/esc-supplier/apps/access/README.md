@@ -72,3 +72,11 @@ typecheck a leftover use in a role.
 ## Applying
 
 See the "Applying" section of the core app's README. The first apply is done with `--create`.
+
+## Supplier product ranking fields (RM #30800)
+
+`priorityRank` is editable by Ecom, Manager and Admin; Member reads it (Member's read-only list lives in
+`scripts/member-role-desired.mjs`). `rankIssue` is written by twenty-ingest only: Ecom and Manager carry it
+as an uneditable field on the supplier product object, and Member's script marks it read-only. Run
+`scripts/member-role.mjs --check`, then `--apply`, after the products app is applied.
+

@@ -14,6 +14,7 @@ import {
   SUPPLIER_LIFECYCLE_TRIAGE_SCORE_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_OBJECT_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_OBJECT_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_RANK_ISSUE_FIELD_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/module-identifiers';
 import defaultRoleDefinition from 'src/default-role';
 import ecomRoleDefinition from 'src/roles/ecom.role';
@@ -154,6 +155,11 @@ describe('ecom role', () => {
     expect(object!.canReadAllRecords).toBe(true);
     expect(object!.canCreateAllRecords).toBe(true);
     expect(object!.canUpdateAllRecords).toBe(true);
+  });
+
+  it('should keep the rank problem read-only and priorityRank editable on the supplier product object', () => {
+    const object = byIdentifier(ecom, SUPPLIER_PRODUCT_OBJECT_UNIVERSAL_IDENTIFIER);
+    expect(object!.uneditableFields).toEqual([SUPPLIER_PRODUCT_RANK_ISSUE_FIELD_UNIVERSAL_IDENTIFIER]);
   });
 
   it('should grant exactly the upload and download file permission flags', () => {

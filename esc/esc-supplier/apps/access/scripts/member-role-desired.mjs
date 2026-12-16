@@ -10,6 +10,9 @@ import {
   SUPPLIER_LIFECYCLE_TRIAGE_FIT_SIGNAL_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_LIFECYCLE_TRIAGE_SCORE_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_OBJECT_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_OBJECT_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_PRIORITY_RANK_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_RANK_ISSUE_FIELD_UNIVERSAL_IDENTIFIER,
 } from '../src/constants/module-identifiers.ts';
 
 export const MEMBER_ROLE_DESIRED = {
@@ -44,6 +47,16 @@ export const MEMBER_ROLE_DESIRED = {
       canReadFieldValue: true,
       canUpdateFieldValue: false,
     },
+    // Ecom ranks the offers of a SKU; Member only reads the rank and the rank problem (RM #30800).
+    ...[
+      SUPPLIER_PRODUCT_PRIORITY_RANK_FIELD_UNIVERSAL_IDENTIFIER,
+      SUPPLIER_PRODUCT_RANK_ISSUE_FIELD_UNIVERSAL_IDENTIFIER,
+    ].map((fieldMetadataId) => ({
+      objectMetadataId: SUPPLIER_PRODUCT_OBJECT_UNIVERSAL_IDENTIFIER,
+      fieldMetadataId,
+      canReadFieldValue: true,
+      canUpdateFieldValue: false,
+    })),
   ],
 };
 

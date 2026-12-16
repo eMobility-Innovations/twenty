@@ -10,7 +10,9 @@ import {
   SUPPLIER_PRODUCT_LEAD_TIME_DAYS_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_NOTES_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_OBJECT_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_PRIORITY_RANK_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_PRODUCT_KEY_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_RANK_ISSUE_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_SKU_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_SUPPLIER_CODE_FIELD_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
@@ -139,6 +141,36 @@ export default defineObject({
       icon: 'IconArchive',
       isNullable: true,
       defaultValue: null,
+    },
+    {
+      // Twenty's number field has no minimum, so "1 or more" is kept by the writers
+      // (twenty-ingest, the connectors), not by the field. Ingest and the volkanos connector
+      // bind to this exact name. Ecom and Admin edit it; Member does not.
+      universalIdentifier: SUPPLIER_PRODUCT_PRIORITY_RANK_FIELD_UNIVERSAL_IDENTIFIER,
+      name: 'priorityRank',
+      type: FieldType.NUMBER,
+      label: 'Priority (1 = first)',
+      description:
+        'Which offer of one SKU is tried first: a whole number, 1 or more, 1 = first. Empty = not ranked.',
+      icon: 'IconListNumbers',
+      universalSettings: { dataType: 'int' },
+      isNullable: true,
+      defaultValue: null,
+    },
+    {
+      // Written by twenty-ingest only; read-only for every role a person holds.
+      universalIdentifier: SUPPLIER_PRODUCT_RANK_ISSUE_FIELD_UNIVERSAL_IDENTIFIER,
+      name: 'rankIssue',
+      type: FieldType.SELECT,
+      label: 'Rank problem',
+      description: 'Written by twenty-ingest only; read-only for people. Empty = no problem found.',
+      icon: 'IconAlertTriangle',
+      isNullable: true,
+      defaultValue: null,
+      options: [
+        { value: 'DUPLICATE', label: 'Duplicate rank', position: 0, color: 'red' },
+        { value: 'MISSING', label: 'Missing rank', position: 1, color: 'orange' },
+      ],
     },
   ],
 });
