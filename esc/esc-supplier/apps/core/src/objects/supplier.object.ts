@@ -5,6 +5,7 @@ import {
   SUPPLIER_ARCHIVED_REASON_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_CONTACT_NAME_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_CREDIT_TRACKER_ID_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_DELIVERY_SLA_DAYS_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_EMAILS_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_LANGUAGE_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_OBJECT_UNIVERSAL_IDENTIFIER,
@@ -138,6 +139,20 @@ export default defineObject({
       isNullable: true,
       isSearchable: true,
       isUnique: true,
+    },
+    {
+      // Twenty's number field has no minimum, so the "0 or more" bound is kept by whoever
+      // writes it (twenty-ingest), not by the field. The connectors bind to this exact name.
+      universalIdentifier: SUPPLIER_DELIVERY_SLA_DAYS_FIELD_UNIVERSAL_IDENTIFIER,
+      name: 'deliverySlaDays',
+      type: FieldType.NUMBER,
+      label: 'Delivery SLA (days)',
+      description:
+        'Default days from order to dispatch; used only when an offer has no lead time.',
+      icon: 'IconClock',
+      universalSettings: { dataType: 'int' },
+      isNullable: true,
+      defaultValue: null,
     },
   ],
 });

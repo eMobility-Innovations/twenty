@@ -45,6 +45,17 @@ describe('supplier object', () => {
     });
   });
 
+  it('should keep the delivery SLA an optional whole number of days under its fixed name', () => {
+    expect(field('deliverySlaDays')).toMatchObject({
+      type: FieldType.NUMBER,
+      isNullable: true,
+      defaultValue: null,
+      universalSettings: { dataType: 'int' },
+      label: 'Delivery SLA (days)',
+      description: 'Default days from order to dispatch; used only when an offer has no lead time.',
+    });
+  });
+
   it('should keep the PIM supplier idx the only unique supplier field', () => {
     const uniqueFieldNames = (supplier.config.fields ?? [])
       .filter((f) => f.isUnique)
