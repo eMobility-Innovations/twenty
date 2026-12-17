@@ -45,4 +45,4 @@ on the gate runner as on a workstation. Upstream's own monorepo suite is upstrea
 
 [runner]
 # package.json requires node ^26.5.1 and yarn 4 via corepack (packageManager field).
-toolchains = ["node@26.13.1"]
+toolchains = ["node@26.15.0"]
