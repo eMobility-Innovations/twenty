@@ -72,6 +72,9 @@ const fieldTypeCases: [string, FieldType][] = [
   ['archivedAt', FieldType.DATE_TIME],
   ['priorityRank', FieldType.NUMBER],
   ['rankIssue', FieldType.SELECT],
+  ['resupply', FieldType.SELECT],
+  ['resupplyConfirmedAt', FieldType.DATE_TIME],
+  ['resupplyDue', FieldType.BOOLEAN],
 ];
 
 describe('products module object', () => {
@@ -99,6 +102,9 @@ describe('products module object', () => {
       'archivedAt',
       'priorityRank',
       'rankIssue',
+      'resupply',
+      'resupplyConfirmedAt',
+      'resupplyDue',
     ]);
   });
 
