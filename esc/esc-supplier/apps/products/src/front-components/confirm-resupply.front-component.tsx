@@ -21,15 +21,16 @@ const UPDATE_BATCH_SIZE = 100;
 
 type Filter = Record<string, unknown>;
 
+// The typed client generated from the live schema marks every connection optional.
 type SupplierProductsPage = {
-  supplierProducts: {
+  supplierProducts?: {
     edges: { node: ResupplyCandidate }[];
     pageInfo: { hasNextPage: boolean; endCursor: string | null };
   };
 };
 
 type WorkspaceMembersPage = {
-  workspaceMembers: { edges: { node: { id: string } }[] };
+  workspaceMembers?: { edges: { node: { id: string } }[] };
 };
 
 // The command acts as the signed-in user, so the member is looked up from the user id.
@@ -41,7 +42,7 @@ const findWorkspaceMemberId = async (client: CoreApiClient, userId: string) => {
     },
   });
 
-  return result.workspaceMembers.edges[0]?.node.id ?? null;
+  return result.workspaceMembers?.edges[0]?.node.id ?? null;
 };
 
 // Under "Select all" the ids are empty and only the filter describes the selection.
@@ -58,10 +59,15 @@ const readSelection = async (client: CoreApiClient, filter: Filter) => {
       },
     });
 
-    records.push(...page.supplierProducts.edges.map((edge) => edge.node));
-    after = page.supplierProducts.pageInfo.hasNextPage
-      ? page.supplierProducts.pageInfo.endCursor
-      : null;
+    const connection = page.supplierProducts;
+
+    // A missing page is a failed read, never an empty selection.
+    if (connection === undefined) {
+      throw new Error('The CRM returned no supplier products page.');
+    }
+
+    records.push(...connection.edges.map((edge) => edge.node));
+    after = connection.pageInfo.hasNextPage ? connection.pageInfo.endCursor : null;
   } while (after !== null);
 
   return records;
