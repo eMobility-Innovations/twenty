@@ -13,6 +13,9 @@ import {
   SUPPLIER_PRODUCT_PRIORITY_RANK_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_PRODUCT_KEY_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_RANK_ISSUE_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_RESUPPLY_CONFIRMED_AT_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_RESUPPLY_DUE_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_RESUPPLY_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_SKU_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_SUPPLIER_CODE_FIELD_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
@@ -171,6 +174,48 @@ export default defineObject({
         { value: 'DUPLICATE', label: 'Duplicate rank', position: 0, color: 'red' },
         { value: 'MISSING', label: 'Missing rank', position: 1, color: 'orange' },
       ],
+    },
+    {
+      // Resupply (PURE resupply ask, 2026-12-17): whether the supplier restocks this product.
+      // Kept by Ecom and confirmed monthly; none of the resupply fields feed PIM stock.
+      universalIdentifier: SUPPLIER_PRODUCT_RESUPPLY_FIELD_UNIVERSAL_IDENTIFIER,
+      name: 'resupply',
+      type: FieldType.SELECT,
+      label: 'Resupply',
+      description:
+        'Whether the supplier restocks this product: unlimited, limited or none. Empty = unknown. Kept by Ecom. Does not feed PIM stock.',
+      icon: 'IconRefresh',
+      isNullable: true,
+      defaultValue: null,
+      options: [
+        { value: 'UNLIMITED', label: 'Unlimited', position: 0, color: 'green' },
+        { value: 'LIMITED', label: 'Limited', position: 1, color: 'orange' },
+        { value: 'NONE', label: 'None', position: 2, color: 'red' },
+      ],
+    },
+    {
+      // Written by the "Confirm resupply" command; twenty-ingest reads it to decide resupplyDue.
+      universalIdentifier: SUPPLIER_PRODUCT_RESUPPLY_CONFIRMED_AT_FIELD_UNIVERSAL_IDENTIFIER,
+      name: 'resupplyConfirmedAt',
+      type: FieldType.DATE_TIME,
+      label: 'Resupply confirmed at',
+      description:
+        'When Ecom last confirmed the resupply value with the supplier (set by the Confirm resupply command). Empty = never confirmed. Does not feed PIM stock.',
+      icon: 'IconCalendarCheck',
+      isNullable: true,
+      defaultValue: null,
+    },
+    {
+      // Set nightly by twenty-ingest, cleared by the "Confirm resupply" command.
+      universalIdentifier: SUPPLIER_PRODUCT_RESUPPLY_DUE_FIELD_UNIVERSAL_IDENTIFIER,
+      name: 'resupplyDue',
+      type: FieldType.BOOLEAN,
+      label: 'Resupply due',
+      description:
+        'Set nightly by twenty-ingest when resupply is set and its confirmation is missing or older than one calendar month; cleared by the Confirm resupply command. Does not feed PIM stock.',
+      icon: 'IconBellRinging',
+      isNullable: false,
+      defaultValue: false,
     },
   ],
 });

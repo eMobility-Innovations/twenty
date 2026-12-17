@@ -27,14 +27,21 @@ so one row is kept per supplier and supplier code. The app has not yet been appl
 | `notes` | text | Free text on this product |
 | `archivedAt` | date-time | When this row went out of use; empty while in use |
 | `supplier` | relation | The supplier this product is offered by (see the relation below) |
+| `resupply` | select | Whether the supplier restocks this product: `UNLIMITED` (green), `LIMITED` (orange), `NONE` (red); empty = unknown. Kept by Ecom |
+| `resupplyConfirmedAt` | date-time | When Ecom last confirmed `resupply` with the supplier; written by the **Confirm resupply** command; empty = never confirmed |
+| `resupplyConfirmedBy` | relation | The workspace member who last confirmed it (see the relations below); written by the **Confirm resupply** command |
+| `resupplyDue` | boolean | Yes while the confirmation is due; set nightly by twenty-ingest, cleared by **Confirm resupply**. Default no |
 
 The object has no `source` field.
 
-## Relation
+## Relations
 
 - `supplierProduct.supplier` → core `supplier` (many-to-one, **SET_NULL**): the supplier this product is offered by;
   reverse field `productsRecords` on the core `supplier` (one-to-many). Both fields are declared in this module,
   and both leave with it. Deleting the supplier never deletes its products.
+- `supplierProduct.resupplyConfirmedBy` → Twenty's standard `workspaceMember` (many-to-one, **SET_NULL**): who last
+  confirmed resupply; reverse field `productsResupplyConfirmations` on `workspaceMember` (one-to-many). Both are
+  declared in this module (`src/fields/`) and leave with it. Removing a member never removes a product.
 
 ## Views and navigation
 
@@ -47,8 +54,29 @@ The object has no `source` field.
 | **Products needing Atlas review** | `atlasNeedsReview` is yes **and** `archivedAt` is empty | name, supplier, supplierCode, sku, cost |
 | **Supplier products by SKU (ranked)** | `archivedAt` is empty; sorted by `sku`, then `priorityRank`, both ascending | name, supplier, sku, priorityRank, cost, leadTimeDays |
 | **Rank problems** | `rankIssue` is not empty | name, supplier, sku, priorityRank, rankIssue |
+| **Resupply claims due** | `resupplyDue` is yes **and** `archivedAt` is empty | name, supplier, supplierCode, sku, resupply, resupplyConfirmedAt, resupplyConfirmedBy |
 
 One navigation menu item, **Supplier products**, opens the first view.
+
+## Resupply: the monthly confirmation
+
+Ecom records per product whether the supplier restocks it (`resupply`) and confirms that claim with the supplier
+once a month (PURE resupply ask, 2026-12-17).
+
+- **Nightly, twenty-ingest** sets `resupplyDue` = yes on every row whose `resupply` is set and whose
+  `resupplyConfirmedAt` is empty or older than one calendar month. (That job lives in twenty-ingest, not here.)
+- **Monthly, a Twenty Task for Ecom** links the **Resupply claims due** view.
+- **Ecom** checks the rows with the suppliers, corrects `resupply` where it changed, selects the confirmed rows
+  (one, several or "select all") and runs **Confirm resupply** from the command menu (also pinned as a button on
+  the selection). For every selected row with a `resupply` value it writes `resupplyConfirmedAt` = now,
+  `resupplyConfirmedBy` = the member running it and `resupplyDue` = no, then shows
+  "Resupply confirmed for N products". Rows whose `resupply` is empty have nothing to confirm: they are left
+  unchanged and counted as skipped in the same message.
+- The command is a headless front component (`src/front-components/confirm-resupply.front-component.tsx`) behind a
+  command-menu item (`src/command-menu-items/confirm-resupply.command-menu-item.ts`), shown on a supplier-product
+  selection only to a role that may update supplier products (Ecom, Admin). It runs as the signed-in member, so the
+  record timeline shows who confirmed. The payload is built by the pure `src/utils/resupply-confirmation.ts`.
+- **None of the resupply fields feed PIM stock.** The PIM sync (Volkanos Atlas adapter) does not map them.
 
 ## Changing a price
 
