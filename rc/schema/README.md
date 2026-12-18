@@ -1,0 +1,51 @@
+# rc/schema
+
+Schema changes for the Remote Crew CRM (rc.crm.fiszu.com), applied through the workspace
+`/metadata` GraphQL API. Each script is idempotent: it reads what exists first, creates only what is
+missing, and prints `already exists` for the rest. Re-run them freely.
+
+## Before you run anything
+
+1. A one-hour admin API key for the RC workspace, written to `/tmp/rc-key.json` inside the server
+   container as `{"token": "..."}`. `temp-admin-key.cjs` makes it; it is not kept in this repo.
+   Twenty does not let one API key create another, so the key has to be an admin one.
+2. The script copied into the `twenty-rc-server-1` container — the scripts talk to
+   `http://localhost:3000/metadata`, so they only work from inside it.
+3. `node <script>` from that container. Nothing else to install; they use Node's built-in `fetch`.
+
+A run that fails prints `ERR <message>` and exits 1. Because the scripts are idempotent, the fix is
+to correct the cause and run it again.
+
+## lead-details.cjs
+
+`leadType` (SELECT: B2B, B2C), `need` (TEXT, "What they need") and `agentNote` (TEXT, "Agent note")
+on Opportunity, all nullable. Filled from the Chatwoot Remote Crew lead form by twenty-ingest `src/rc-leads`.
+
+```
+node lead-details.cjs
+# leadType created
+# need created
+# agentNote created
+```
+
+Second run, unchanged:
+
+```
+# leadType already exists
+# need already exists
+# agentNote already exists
+```
+
+An existing field is never edited. If `leadType` is there but one of its options is not, the script
+prints it as missing and leaves the field alone — change the option in the CRM, or ask before
+extending the script to do it.
+
+## The others
+
+| Script | What it does |
+| --- | --- |
+| `outreach-links.cjs` | Outreach fields on Opportunity (`chatwootConversationId`, `chatwootCode`, `websiteLink`) plus the limited `remote-crew-leadgen` role. |
+| `lead-source.cjs` | `source` (SELECT) on Person and Opportunity. The values are shared with twenty-ingest `src/rc-leads/lead-source.ts` — keep the two in step. |
+| `leadgen-key.cjs` | The Lead Generator's API key on that role, written to `/tmp/leadgen-key`. Refuses when a live key already exists. Move it to the Lead Generator's host and delete it afterwards. |
+
+Run `leadgen-key.cjs` only after `outreach-links.cjs` has created the role.
