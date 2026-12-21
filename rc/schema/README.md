@@ -51,6 +51,13 @@ It also makes two shared views on People: **Outreach by status** (everybody, gro
 **Interested**. An existing field, option, column or filter is never changed; a missing column is added.
 Undo: delete the two views and deactivate the field in the CRM settings.
 
+## ai-reply.cjs
+
+`aiReplyState` ("AI state", SELECT) and `aiReplyAgreed` ("Agree with AI", SELECT: Yes, No) on Person, and the shared
+view **AI check**: everybody with an AI state, grouped by the answer. twenty-ingest `src/rc-replies` writes the state and
+reads the answer. The states are its classes in `reply-class.ts`: keep the two in step. An existing field, option,
+column or filter is never changed. Undo: switch `rc_replies.suggest` off first, then delete the view and deactivate the fields.
+
 ## The others
 
 | Script | What it does |
