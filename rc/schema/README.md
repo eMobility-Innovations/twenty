@@ -64,6 +64,7 @@ column or filter is never changed. Undo: switch `rc_replies.suggest` off first, 
 | --- | --- |
 | `outreach-links.cjs` | Outreach fields on Opportunity (`chatwootConversationId`, `chatwootCode`, `websiteLink`) plus the limited `remote-crew-leadgen` role. |
 | `lead-source.cjs` | `source` (SELECT) on Person and Opportunity. The values are shared with twenty-ingest `src/rc-leads/lead-source.ts` — keep the two in step. |
+| `leadgen-opt-out.cjs` | Lets the `remote-crew-leadgen` role edit Person `outreachStatus` and no other Person field, so a website unsubscribe becomes Do not contact. Run it again after adding a Person field: a new field is editable for the role until locked. `undo` makes people read-only again. Applied 2026-12-21 (Amir), proven: other fields answer 403. |
 | `leadgen-key.cjs` | The Lead Generator's API key on that role, written to `/tmp/leadgen-key`. Refuses when a live key already exists. Move it to the Lead Generator's host and delete it afterwards. |
 
 Run `leadgen-key.cjs` only after `outreach-links.cjs` has created the role.
