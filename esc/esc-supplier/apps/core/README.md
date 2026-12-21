@@ -49,6 +49,8 @@ Node 24.5+ or 26.5.1+, Yarn 4 (`npx corepack yarn …` where Corepack is not ins
 
 The optional supplier region records the dispatch region (UK, EU, CN, or US). An empty value means unknown.
 
+**Ships directly to customer** sets the default for this supplier’s offers. Leave it blank if the supplier’s default is unknown.
+
 ### Applying to the supplier workspace — run it FROM CT175
 
 From a workstation, `apply` fails at the upload step with `File storage answered 302`: the

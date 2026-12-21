@@ -35,6 +35,15 @@ describe('supplier object', () => {
     expect(optionValues('region')).toEqual(['UK', 'EU', 'CN', 'US']);
   });
 
+  it('should allow direct shipping to be yes, no, or unset', () => {
+    expect(field('shipsToCustomer')).toMatchObject({
+      type: FieldType.SELECT,
+      isNullable: true,
+      defaultValue: null,
+    });
+    expect(optionValues('shipsToCustomer')).toEqual(['YES', 'NO']);
+  });
+
   it('should keep the Credit Tracker id optional', () => {
     expect(field('creditTrackerId')?.isNullable).toBe(true);
   });
