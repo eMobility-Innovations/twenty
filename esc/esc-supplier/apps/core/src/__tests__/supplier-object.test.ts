@@ -26,6 +26,15 @@ describe('supplier object', () => {
     expect(optionValues('language')).toEqual(Object.values(SupplierLanguage));
   });
 
+  it('should allow a blank region or a supported dispatch region', () => {
+    expect(field('region')).toMatchObject({
+      type: FieldType.SELECT,
+      isNullable: true,
+      defaultValue: null,
+    });
+    expect(optionValues('region')).toEqual(['UK', 'EU', 'CN', 'US']);
+  });
+
   it('should keep the Credit Tracker id optional', () => {
     expect(field('creditTrackerId')?.isNullable).toBe(true);
   });
