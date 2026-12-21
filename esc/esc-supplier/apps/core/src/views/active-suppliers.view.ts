@@ -15,6 +15,8 @@ import {
   SUPPLIER_REFERENCE_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_TYPE_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_REGION_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_SHIPS_TO_CUSTOMER_FIELD_UNIVERSAL_IDENTIFIER,
+  ACTIVE_SUPPLIERS_SHIPS_TO_CUSTOMER_VIEW_FIELD_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 
 export default defineView({
@@ -54,6 +56,12 @@ export default defineView({
       universalIdentifier: ACTIVE_SUPPLIERS_REGION_VIEW_FIELD_UNIVERSAL_IDENTIFIER,
       fieldMetadataUniversalIdentifier: SUPPLIER_REGION_FIELD_UNIVERSAL_IDENTIFIER,
       position: 4,
+      isVisible: true,
+    },
+    {
+      universalIdentifier: ACTIVE_SUPPLIERS_SHIPS_TO_CUSTOMER_VIEW_FIELD_UNIVERSAL_IDENTIFIER,
+      fieldMetadataUniversalIdentifier: SUPPLIER_SHIPS_TO_CUSTOMER_FIELD_UNIVERSAL_IDENTIFIER,
+      position: 5,
       isVisible: true,
     },
   ],

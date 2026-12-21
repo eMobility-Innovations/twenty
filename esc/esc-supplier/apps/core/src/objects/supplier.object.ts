@@ -1,6 +1,7 @@
 import { defineObject, FieldType } from 'twenty-sdk/define';
 
 import {
+  SUPPLIER_SHIPS_TO_CUSTOMER_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_ARCHIVED_AT_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_ARCHIVED_REASON_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_CONTACT_NAME_FIELD_UNIVERSAL_IDENTIFIER,
@@ -40,6 +41,20 @@ export default defineObject({
   description: 'A supplier, forwarder or courier the company works with',
   icon: 'IconBuildingFactory2',
   fields: [
+    {
+      universalIdentifier: SUPPLIER_SHIPS_TO_CUSTOMER_FIELD_UNIVERSAL_IDENTIFIER,
+      name: 'shipsToCustomer',
+      type: FieldType.SELECT,
+      label: 'Ships directly to customer',
+      description: 'Whether this supplier usually ships orders directly to customers.',
+      icon: 'IconTruckDelivery',
+      isNullable: true,
+      defaultValue: null,
+      options: [
+        { value: 'YES', label: 'Yes', position: 0, color: 'green' },
+        { value: 'NO', label: 'No', position: 1, color: 'red' },
+      ],
+    },
     {
       universalIdentifier: SUPPLIER_REGION_FIELD_UNIVERSAL_IDENTIFIER,
       name: 'region',
