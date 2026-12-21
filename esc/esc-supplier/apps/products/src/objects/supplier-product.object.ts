@@ -1,6 +1,7 @@
 import { defineObject, FieldType } from 'twenty-sdk/define';
 
 import {
+  SUPPLIER_PRODUCT_SHIPS_TO_CUSTOMER_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_ARCHIVED_AT_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_ATLAS_NEEDS_REVIEW_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_AVAILABILITY_QTY_FIELD_UNIVERSAL_IDENTIFIER,
@@ -89,6 +90,20 @@ export default defineObject({
       icon: 'IconInfinity',
       isNullable: false,
       defaultValue: false,
+    },
+    {
+      universalIdentifier: SUPPLIER_PRODUCT_SHIPS_TO_CUSTOMER_FIELD_UNIVERSAL_IDENTIFIER,
+      name: 'shipsToCustomer',
+      type: FieldType.SELECT,
+      label: 'Ships directly to customer',
+      description: 'Whether the supplier ships this offer directly to the customer. Leave blank to use the supplier’s setting.',
+      icon: 'IconTruckDelivery',
+      isNullable: true,
+      defaultValue: null,
+      options: [
+        { value: 'YES', label: 'Yes', position: 0, color: 'green' },
+        { value: 'NO', label: 'No', position: 1, color: 'red' },
+      ],
     },
     {
       universalIdentifier: SUPPLIER_PRODUCT_IN_STOCK_FIELD_UNIVERSAL_IDENTIFIER,
