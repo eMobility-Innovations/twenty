@@ -19,6 +19,7 @@ so one row is kept per supplier and supplier code. The app has not yet been appl
 | `costValidFrom` | date | The date from which this cost holds |
 | `availabilityUnlimited` | boolean | Defaults to false. When true, ignore `availabilityQty`. |
 | `availabilityQty` | number | Units the supplier says it has; empty means unknown |
+| `shipsToCustomer` | select | Yes / No for this offer. Blank follows the supplier. If both are blank, direct shipping is unset. |
 | `inStock` | select | Whether the supplier has it in stock; Yes / No / Unknown, default Unknown; for suppliers that give no quantity |
 | `leadTimeDays` | number | Whole days from order to dispatch by the supplier |
 | `priorityRank` | number | Which offer of one SKU is tried first: whole number, 1 or more, 1 = first; empty = not ranked. Ecom edits it, Member reads it. Twenty has no minimum on a number field, so the bound is kept by the writers |

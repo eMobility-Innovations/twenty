@@ -12,6 +12,7 @@ import {
   SUPPLIER_PRODUCT_AVAILABILITY_QTY_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_AVAILABILITY_UNLIMITED_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_COST_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_SHIPS_TO_CUSTOMER_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_COST_VALID_FROM_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_IN_STOCK_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_LEAD_TIME_DAYS_FIELD_UNIVERSAL_IDENTIFIER,
@@ -66,6 +67,7 @@ const fieldTypeCases: [string, FieldType][] = [
   ['costValidFrom', FieldType.DATE],
   ['availabilityQty', FieldType.NUMBER],
   ['availabilityUnlimited', FieldType.BOOLEAN],
+  ['shipsToCustomer', FieldType.SELECT],
   ['inStock', FieldType.SELECT],
   ['leadTimeDays', FieldType.NUMBER],
   ['atlasNeedsReview', FieldType.BOOLEAN],
@@ -97,6 +99,7 @@ describe('products module object', () => {
       'costValidFrom',
       'availabilityQty',
       'availabilityUnlimited',
+      'shipsToCustomer',
       'inStock',
       'leadTimeDays',
       'atlasNeedsReview',
@@ -109,6 +112,17 @@ describe('products module object', () => {
       'resupplyConfirmedAt',
       'resupplyDue',
     ]);
+  });
+
+  it('should keep the direct shipping override optional', () => {
+    expect(objectField(supplierProduct, 'shipsToCustomer')).toMatchObject({
+      isNullable: true,
+      defaultValue: null,
+      description: expect.stringContaining('Leave blank to use the supplier'),
+      options: [{ value: 'YES', label: 'Yes' }, { value: 'NO', label: 'No' }].map(
+        (option) => expect.objectContaining(option),
+      ),
+    });
   });
 
   it('should default unlimited availability to false and explain its precedence', () => {
@@ -256,6 +270,7 @@ describe('products views on the supplierProduct object', () => {
       SUPPLIER_PRODUCT_IN_STOCK_FIELD_UNIVERSAL_IDENTIFIER,
       SUPPLIER_PRODUCT_LEAD_TIME_DAYS_FIELD_UNIVERSAL_IDENTIFIER,
       SUPPLIER_PRODUCT_AVAILABILITY_UNLIMITED_FIELD_UNIVERSAL_IDENTIFIER,
+      SUPPLIER_PRODUCT_SHIPS_TO_CUSTOMER_FIELD_UNIVERSAL_IDENTIFIER,
     ]);
     expect(filters(supplierProductsView)).toEqual([
       [SUPPLIER_PRODUCT_ARCHIVED_AT_FIELD_UNIVERSAL_IDENTIFIER, ViewFilterOperand.IS_EMPTY],
