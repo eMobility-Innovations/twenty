@@ -10,6 +10,7 @@ import {
   APPLICATION_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_ARCHIVED_AT_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_AVAILABILITY_QTY_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_AVAILABILITY_UNLIMITED_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_COST_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_COST_VALID_FROM_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_PRODUCT_IN_STOCK_FIELD_UNIVERSAL_IDENTIFIER,
@@ -64,6 +65,7 @@ const fieldTypeCases: [string, FieldType][] = [
   ['cost', FieldType.CURRENCY],
   ['costValidFrom', FieldType.DATE],
   ['availabilityQty', FieldType.NUMBER],
+  ['availabilityUnlimited', FieldType.BOOLEAN],
   ['inStock', FieldType.SELECT],
   ['leadTimeDays', FieldType.NUMBER],
   ['atlasNeedsReview', FieldType.BOOLEAN],
@@ -94,6 +96,7 @@ describe('products module object', () => {
       'cost',
       'costValidFrom',
       'availabilityQty',
+      'availabilityUnlimited',
       'inStock',
       'leadTimeDays',
       'atlasNeedsReview',
@@ -106,6 +109,15 @@ describe('products module object', () => {
       'resupplyConfirmedAt',
       'resupplyDue',
     ]);
+  });
+
+  it('should default unlimited availability to false and explain its precedence', () => {
+    expect(objectField(supplierProduct, 'availabilityUnlimited')).toMatchObject({
+      type: FieldType.BOOLEAN,
+      isNullable: false,
+      defaultValue: false,
+      description: expect.stringContaining('availabilityQty is ignored'),
+    });
   });
 
   it('should default the Atlas review flag to false and never leave it empty', () => {
@@ -243,6 +255,7 @@ describe('products views on the supplierProduct object', () => {
       SUPPLIER_PRODUCT_AVAILABILITY_QTY_FIELD_UNIVERSAL_IDENTIFIER,
       SUPPLIER_PRODUCT_IN_STOCK_FIELD_UNIVERSAL_IDENTIFIER,
       SUPPLIER_PRODUCT_LEAD_TIME_DAYS_FIELD_UNIVERSAL_IDENTIFIER,
+      SUPPLIER_PRODUCT_AVAILABILITY_UNLIMITED_FIELD_UNIVERSAL_IDENTIFIER,
     ]);
     expect(filters(supplierProductsView)).toEqual([
       [SUPPLIER_PRODUCT_ARCHIVED_AT_FIELD_UNIVERSAL_IDENTIFIER, ViewFilterOperand.IS_EMPTY],
