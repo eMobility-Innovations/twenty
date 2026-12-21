@@ -17,6 +17,7 @@ so one row is kept per supplier and supplier code. The app has not yet been appl
 | `sku` | text | Our SKU |
 | `cost` | currency | What the supplier charges us for one unit |
 | `costValidFrom` | date | The date from which this cost holds |
+| `availabilityUnlimited` | boolean | Defaults to false. When true, ignore `availabilityQty`. |
 | `availabilityQty` | number | Units the supplier says it has; empty means unknown |
 | `inStock` | select | Whether the supplier has it in stock; Yes / No / Unknown, default Unknown; for suppliers that give no quantity |
 | `leadTimeDays` | number | Whole days from order to dispatch by the supplier |
