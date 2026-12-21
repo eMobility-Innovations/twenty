@@ -55,11 +55,11 @@ const viewsOf = async (objectId) =>
   (await gql('query($o:String){ getViews(objectMetadataId:$o){ id name viewFields{ fieldMetadataId } viewFilters{ id } } }', { o: objectId })).getViews;
 
 /** Creates what is missing, so a run that died half way is finished by the next one. */
-async function ensureView(person, { name, icon, groupBy, filter }) {
+async function ensureView(person, { name, icon, position, groupBy, filter }) {
   const fieldId = (field) => person.fieldsList.find((f) => f.name === field).id;
   const existing = (await viewsOf(person.id)).find((v) => v.name === name);
   const id = existing ? existing.id : (await gql('mutation($i:CreateViewInput!){ createView(input:$i){ id } }', { i: {
-    name, icon, objectMetadataId: person.id, type: 'TABLE', visibility: 'WORKSPACE',
+    name, icon, position, objectMetadataId: person.id, type: 'TABLE', visibility: 'WORKSPACE',
     ...(groupBy ? { mainGroupByFieldMetadataId: fieldId(groupBy) } : {}),
   } })).createView.id;
   const { viewFields, viewFilters } = (await viewsOf(person.id)).find((v) => v.id === id);
@@ -79,6 +79,7 @@ async function ensureView(person, { name, icon, groupBy, filter }) {
 (async () => {
   await ensureField(await personObject());
   const person = await personObject();
-  await ensureView(person, { name: 'Outreach by status', icon: 'IconTargetArrow', groupBy: 'outreachStatus' });
-  await ensureView(person, { name: 'Interested', icon: 'IconHeart', filter: 'INTERESTED' });
+  // After the stock views: the first one in the order is what People opens on.
+  await ensureView(person, { name: 'Outreach by status', icon: 'IconTargetArrow', position: 2, groupBy: 'outreachStatus' });
+  await ensureView(person, { name: 'Interested', icon: 'IconHeart', position: 3, filter: 'INTERESTED' });
 })().catch((e) => { console.error('ERR', e.message); process.exit(1); });
