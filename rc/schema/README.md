@@ -7,7 +7,8 @@ missing, and prints `already exists` for the rest. Re-run them freely.
 ## Before you run anything
 
 1. A one-hour admin API key for the RC workspace, written to `/tmp/rc-key.json` inside the server
-   container as `{"token": "..."}`. `temp-admin-key.cjs` makes it; it is not kept in this repo.
+   container as `{"token": "..."}`. `temp-admin-key.cjs` makes it; it is not kept on this branch. Read it with
+   `git show 3da86dbe0:rc/schema/temp-admin-key.cjs` (`create`, then always `revoke`).
    Twenty does not let one API key create another, so the key has to be an admin one.
 2. The script copied into the `twenty-rc-server-1` container — the scripts talk to
    `http://localhost:3000/metadata`, so they only work from inside it.
@@ -39,6 +40,16 @@ Second run, unchanged:
 An existing field is never edited. If `leadType` is there but one of its options is not, the script
 prints it as missing and leaves the field alone — change the option in the CRM, or ask before
 extending the script to do it.
+
+## outreach-status.cjs
+
+`outreachStatus` (SELECT) on Person: Prospect, Contacted, Interested, Not now, Not interested, Do not
+contact. Nullable with no default: a person nobody has judged stays empty. The values are shared with
+twenty-ingest `src/rc-leads/outreach-status.ts` — keep the two in step.
+
+It also makes two shared views on People: **Outreach by status** (everybody, grouped by status) and
+**Interested**. An existing field, option, column or filter is never changed; a missing column is added.
+Undo: delete the two views and deactivate the field in the CRM settings.
 
 ## The others
 
