@@ -12,6 +12,7 @@ import {
   SUPPLIER_PIM_SUPPLIER_IDX_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_REFERENCE_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_TYPE_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_REGION_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPLIER_WHATSAPP_FIELD_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 
@@ -39,6 +40,22 @@ export default defineObject({
   description: 'A supplier, forwarder or courier the company works with',
   icon: 'IconBuildingFactory2',
   fields: [
+    {
+      universalIdentifier: SUPPLIER_REGION_FIELD_UNIVERSAL_IDENTIFIER,
+      name: 'region',
+      type: FieldType.SELECT,
+      label: 'Region',
+      description: 'Region the supplier dispatches from; empty means unknown',
+      icon: 'IconWorld',
+      isNullable: true,
+      defaultValue: null,
+      options: [
+        { value: 'UK', label: 'UK', position: 0, color: 'blue' },
+        { value: 'EU', label: 'EU', position: 1, color: 'green' },
+        { value: 'CN', label: 'CN', position: 2, color: 'red' },
+        { value: 'US', label: 'US', position: 3, color: 'purple' },
+      ],
+    },
     {
       universalIdentifier: SUPPLIER_TYPE_FIELD_UNIVERSAL_IDENTIFIER,
       name: 'supplierType',

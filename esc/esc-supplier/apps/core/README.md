@@ -47,6 +47,8 @@ Node 24.5+ or 26.5.1+, Yarn 4 (`npx corepack yarn …` where Corepack is not ins
     yarn install
     yarn typecheck && yarn test && yarn twenty app build   # what ./verify.sh runs (check-apps.sh)
 
+The optional supplier region records the dispatch region (UK, EU, CN, or US). An empty value means unknown.
+
 ### Applying to the supplier workspace — run it FROM CT175
 
 From a workstation, `apply` fails at the upload step with `File storage answered 302`: the
