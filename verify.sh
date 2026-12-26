@@ -274,8 +274,19 @@ for manifest in (server / "package.json", seed / "package.json"):
     nodemailer = re.fullmatch(rf">={stable_version} <11\.0\.0", dependencies.get("nodemailer", ""))
     if not nodemailer or not floors["nodemailer"] <= tuple(map(int, nodemailer.groups())) < (11, 0, 0):
         fail(f"{manifest} dependencies.nodemailer must keep >=10.2.1 <11.0.0 or a higher 10.x floor")
-check_lock(seed / "yarn.lock", {name: floors[name] for name in ("nodemailer", "tar")}, {})
-print("dependency-floors: root, server and seed manifest and lockfile security floors hold.")
+check_lock(seed / "yarn.lock", {**{name: floors[name] for name in ("nodemailer", "tar")}, "cross-spawn": (7, 1, 1)}, {})
+common_layer = server / "src/engine/core-modules/logic-function/logic-function-drivers/constants/common-layer-dependencies"
+check_lock(common_layer / "yarn.lock", {"cross-spawn": (7, 1, 1)}, {})
+# Upstream's sample apps: never deployed here, but their lockfiles are scanned. Only the lockfiles
+# are ours to raise (operator, 2026-12-26: "Update them in our copy"); after an upstream sync that
+# brings an old one back, this refuses until it is raised again.
+apps = Path("packages/twenty-apps")
+for app in ("community/apollo-enrich", "internal/call-recording"):
+    check_lock(apps / app / "yarn.lock", {"vite": (7, 3, 8), "cross-spawn": (7, 1, 1)}, {})
+for app in ("community/last-email-interaction", "examples/hello-world", "examples/postcard",
+            "internal/self-hosting", "internal/twenty-for-twenty"):
+    check_lock(apps / app / "yarn.lock", {"vite": (7, 3, 8)}, {})
+print("dependency-floors: root, server, seed, common-layer and sample app security floors hold.")
 PYTHON
 
 echo "gate: the fleet build-root marker must never reach an image"
@@ -497,6 +508,8 @@ if [ -n "${DIFF_RANGE:-}" ]; then
 # The root and server manifests, root lockfile, seed manifest and seed lockfile
 # are checked by the dependency-floors gate above, which needs no node_modules
 # and therefore answers on the runner.
+# Added 2026-12-26: the common-layer lockfile and the lockfiles of seven sample apps, each held
+# by a floor in the same gate. Only these files: any other path in those folders is still refused.
 # ---------------------------------------------------------------------------
 # Measured across all 30 gated repos on 2026-08-25, this bites exactly three of them: the
 # 22 others with a checkout carry no path allowlist at all, and the three that do
@@ -517,7 +530,7 @@ unexpected="$({
   git diff --name-only
   git diff --cached --name-only
   git ls-files --others --exclude-standard
-} | sort -u | grep -Ev '^($|\.fleet-build-root|\.upstream-sync|\.githooks/pre-push(\.vendored|\.local)?|\.githooks/pre-commit|\.sync-upstream\.conf|README\.md|REPO-CONTRACT\.toml|check-no-workflows\.sh|docs/UPSTREAM-DIVERGENCE\.md|install-hooks\.sh|sync-upstream\.sh|verify\.sh|\.github/workflows/.*|docs/esc-onboarding-wizard\.md|docs/handovers/.*\.md|docs/preflight/.*\.md|esc/.*|scripts/PATCH_MANIFEST\.md|scripts/esc-modified-files\.txt|scripts/verify-esc-[a-z-]+\.sh|\.gitignore|packages/twenty-server/src/engine/core-modules/esc-onboarding/.*|packages/twenty-server/src/database/typeorm/core/migrations/common/[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/2-0/2-0-instance-command-fast-[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/instance-commands\.constant\.ts|packages/twenty-shared/src/types/FeatureFlagKey\.ts|packages/twenty-server/src/engine/core-modules/core-engine\.module\.ts|packages/twenty-server/src/engine/twenty-orm/entity-manager/workspace-entity-manager\.spec\.ts|rc/schema/[a-z-]+\.cjs|rc/schema/README\.md|\.openapi-policy\.toml|todo/.*\.md|package\.json|yarn\.lock|packages/twenty-server/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/yarn\.lock)$' || true)"
+} | sort -u | grep -Ev '^($|\.fleet-build-root|\.upstream-sync|\.githooks/pre-push(\.vendored|\.local)?|\.githooks/pre-commit|\.sync-upstream\.conf|README\.md|REPO-CONTRACT\.toml|check-no-workflows\.sh|docs/UPSTREAM-DIVERGENCE\.md|install-hooks\.sh|sync-upstream\.sh|verify\.sh|\.github/workflows/.*|docs/esc-onboarding-wizard\.md|docs/handovers/.*\.md|docs/preflight/.*\.md|esc/.*|scripts/PATCH_MANIFEST\.md|scripts/esc-modified-files\.txt|scripts/verify-esc-[a-z-]+\.sh|\.gitignore|packages/twenty-server/src/engine/core-modules/esc-onboarding/.*|packages/twenty-server/src/database/typeorm/core/migrations/common/[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/2-0/2-0-instance-command-fast-[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/instance-commands\.constant\.ts|packages/twenty-shared/src/types/FeatureFlagKey\.ts|packages/twenty-server/src/engine/core-modules/core-engine\.module\.ts|packages/twenty-server/src/engine/twenty-orm/entity-manager/workspace-entity-manager\.spec\.ts|rc/schema/[a-z-]+\.cjs|rc/schema/README\.md|\.openapi-policy\.toml|todo/.*\.md|package\.json|yarn\.lock|packages/twenty-server/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/yarn\.lock|packages/twenty-server/src/engine/core-modules/logic-function/logic-function-drivers/constants/common-layer-dependencies/yarn\.lock|packages/twenty-apps/(community/(apollo-enrich|last-email-interaction)|examples/(hello-world|postcard)|internal/(call-recording|self-hosting|twenty-for-twenty))/yarn\.lock)$' || true)"
 
 if [ -n "$unexpected" ]; then
   {
