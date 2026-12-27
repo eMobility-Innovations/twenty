@@ -1,5 +1,5 @@
 import { defineLogicFunction, RoutePayload } from "twenty-sdk/define";
-import { MetadataApiClient } from 'twenty-sdk/clients';
+import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 
 export const OAUTH_TOKEN_PAIRS_PATH = '/oauth/token-pairs';
 

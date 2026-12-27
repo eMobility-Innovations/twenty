@@ -1,6 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { defineLogicFunction, type DatabaseEventPayload, type ObjectRecordDeleteEvent } from 'twenty-sdk/define';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'src/utils/is-defined';
 
 import { ON_RESEND_SEGMENT_DELETED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/modules/resend/constants/universal-identifiers';
 import type { ResendSegmentRecord } from 'src/modules/resend/shared/types/resend-segment-record';

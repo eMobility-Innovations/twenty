@@ -5,6 +5,5 @@ export default defineApplication({
   displayName: 'Last email interaction',
   description:
     'Updates Last interaction and Interaction status fields based on last received email',
-  icon: "IconMailFast",
   defaultRoleUniversalIdentifier: '7a66af97-5056-45b2-96a9-c89f0fd181d1',
 });
