@@ -275,7 +275,7 @@ for manifest in (server / "package.json", seed / "package.json"):
     nodemailer = re.fullmatch(rf">={stable_version} <11\.0\.0", dependencies.get("nodemailer", ""))
     if not nodemailer or not floors["nodemailer"] <= tuple(map(int, nodemailer.groups())) < (11, 0, 0):
         fail(f"{manifest} dependencies.nodemailer must keep >=10.2.1 <11.0.0 or a higher 10.x floor")
-check_lock(seed / "yarn.lock", {**{name: floors[name] for name in ("nodemailer", "tar")}, "cross-spawn": (7, 1, 1)}, {})
+check_lock(seed / "yarn.lock", {**{name: floors[name] for name in ("nodemailer", "tar")}, "cross-spawn": (7, 1, 1), "sharp": (0, 35, 5)}, {})
 common_layer = server / "src/engine/core-modules/logic-function/logic-function-drivers/constants/common-layer-dependencies"
 check_lock(common_layer / "yarn.lock", {"cross-spawn": (7, 1, 1)}, {})
 # Upstream's sample apps: never deployed here, but their lockfiles are scanned. Only the lockfiles
