@@ -95,10 +95,10 @@ FIREFLIES_PLAN=free  # Options: free, pro, business, enterprise
 
 ```bash
 # Step 1: Authenticate with Twenty
-npx twenty-cli auth login
+yarn twenty remote:add
 
 # Step 2: Sync the app to create Meeting object
-npx twenty-cli app sync packages/twenty-apps/fireflies
+yarn twenty dev --once
 
 # Step 3: Install dependencies
 yarn install
@@ -227,7 +227,7 @@ npm test
 npm run test -- --watch
 
 # Development mode with live sync
-npx twenty-cli app dev
+yarn twenty dev
 
 # Type checking
 npx tsgo --noEmit

@@ -1,2 +1,1 @@
-export { Meeting } from './meeting';
-
+export { default as Meeting } from './meeting';
