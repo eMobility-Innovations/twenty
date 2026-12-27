@@ -1,10 +1,9 @@
-import { type ApplicationConfig } from 'twenty-sdk/define';
+import { defineApplication } from 'twenty-sdk/define';
 
-const config: ApplicationConfig = {
+export default defineApplication({
   universalIdentifier: '0ed2bcb8-64ab-4ca1-b875-eeabf41b5f95',
   displayName: 'Stripe synchronizer',
   description: 'Plugin synchronizing data from Stripe to Twenty',
-  icon: "IconMoneyBag",
   applicationVariables: {
     TWENTY_API_KEY: {
       universalIdentifier: 'b0d9569b-da3e-4dad-b7b1-36c96f0598b9',
@@ -22,6 +21,4 @@ const config: ApplicationConfig = {
       description: 'Required to send request to Stripe',
     },
   },
-};
-
-export default config;
+});

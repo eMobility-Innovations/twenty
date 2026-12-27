@@ -1,10 +1,9 @@
-import { type ApplicationConfig } from 'twenty-sdk/define';
+import { defineApplication } from 'twenty-sdk/define';
 
-const config: ApplicationConfig = {
+export default defineApplication({
   universalIdentifier: 'a4df0c0f-c65e-44e5-8436-24814182d4ac',
   displayName: 'Fireflies',
   description: 'Sync Fireflies meeting summaries, sentiment, and action items into Twenty.',
-  icon: 'IconMicrophone',
   applicationVariables: {
     FIREFLIES_WEBHOOK_SECRET: {
       universalIdentifier: 'f51f7646-be9f-4ba9-9b75-160dd288cd0c',
@@ -75,7 +74,4 @@ const config: ApplicationConfig = {
       value: '10',
     },
   },
-};
-
-export default config;
-
+});
