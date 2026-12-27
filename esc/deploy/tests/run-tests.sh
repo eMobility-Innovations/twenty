@@ -31,6 +31,7 @@ test-app-version-guard.sh
 test-supplier-image-labels.sh
 test-image-watch.sh
 test-dependency-floor.sh
+test-sample-apps-not-in-image.sh
 "
 
 FAILED_SUITES=""
