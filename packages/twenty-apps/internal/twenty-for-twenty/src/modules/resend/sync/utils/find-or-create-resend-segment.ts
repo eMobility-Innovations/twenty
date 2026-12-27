@@ -1,6 +1,6 @@
 import type { Resend } from 'resend';
 import { CoreApiClient } from 'twenty-client-sdk/core';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'src/utils/is-defined';
 
 import { fetchAllPaginated } from 'src/modules/resend/shared/utils/fetch-all-paginated';
 import { findRecordByResendId } from 'src/modules/resend/shared/utils/find-record-by-resend-id';

@@ -1,4 +1,4 @@
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'src/utils/is-defined';
 
 import { HtmlPreview } from 'src/modules/resend/html-viewer/components/HtmlPreview';
 import { useRecordHtml } from 'src/modules/resend/html-viewer/hooks/useRecordHtml';

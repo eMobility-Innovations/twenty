@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRecordId } from 'twenty-sdk/front-component';
-import { CoreApiClient } from 'twenty-sdk/clients';
-import { isDefined } from 'twenty-shared/utils';
+import { CoreApiClient } from 'twenty-client-sdk/core';
+import { isDefined } from 'src/utils/is-defined';
 
 type CallRecording = {
   id: string;
@@ -12,6 +12,13 @@ type CallRecording = {
   transcriptFile: Array<{ fileId: string; label: string; url: string | null; extension: string | null }>;
   transcript: { markdown: string | null } | null;
   summary: { markdown: string | null } | null;
+};
+
+type ResponseFile = {
+  fileId: string;
+  label: string;
+  url?: string | null;
+  extension?: string | null;
 };
 
 export const useCallRecording = () => {
@@ -74,13 +81,13 @@ export const useCallRecording = () => {
           name: callRecording?.name ?? '',
           createdAt: callRecording?.createdAt ?? '',
           endedAt: callRecording?.endedAt ?? null,
-          recordingFile: callRecording?.recordingFile?.map((file) => ({
+          recordingFile: callRecording?.recordingFile?.map((file: ResponseFile) => ({
             fileId: file.fileId,
             label: file.label,
             url: file.url ?? null,
             extension: file.extension ?? null,
           })) ?? [],
-          transcriptFile: callRecording?.transcriptFile?.map((file) => ({
+          transcriptFile: callRecording?.transcriptFile?.map((file: ResponseFile) => ({
             fileId: file.fileId,
             label: file.label,
             url: file.url ?? null,

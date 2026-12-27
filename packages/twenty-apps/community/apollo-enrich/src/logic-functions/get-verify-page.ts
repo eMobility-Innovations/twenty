@@ -19,6 +19,7 @@ const buildVerifyPageHtml = (applicationId: string): string => `<!DOCTYPE html>
       const applicationId = ${JSON.stringify(applicationId)};
       const urlParams = new URLSearchParams(window.location.search);
       const code = urlParams.get('code');
+      const proof = urlParams.get('proof');
       const baseUrl = window.location.origin;
 
       function showError(message) {
@@ -34,28 +35,26 @@ const buildVerifyPageHtml = (applicationId: string): string => `<!DOCTYPE html>
         }
       }
 
-      if (!code) {
-        showError('Authorization code is missing. Please try connecting again.');
+      if (!code || !proof) {
+        showError('Authorization code or proof is missing. Please try connecting again.');
         return;
       }
 
       try {
         const response = await fetch(
-          baseUrl + '/s/oauth/token-pairs?code=' + encodeURIComponent(code),
+          baseUrl + '/s/oauth/token-pairs',
           {
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' }
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code, proof })
           }
         );
 
         if (!response.ok) {
-          const errorText = await response.text();
-          throw new Error('Failed to get tokens: ' + response.status + ' - ' + errorText);
+          throw new Error('Failed to connect: ' + response.status);
         }
 
-        const tokens = await response.json();
-
-        window.location.href = 'http://apple.localhost:3001/settings/applications/' + applicationId + '#custom';
+        window.location.href = baseUrl + '/settings/applications/' + applicationId + '#custom';
 
       } catch (error) {
         showError(error.message);

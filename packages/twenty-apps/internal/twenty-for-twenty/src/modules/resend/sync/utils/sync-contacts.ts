@@ -1,6 +1,6 @@
 import type { Resend } from 'resend';
 import { CoreApiClient } from 'twenty-client-sdk/core';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'src/utils/is-defined';
 
 import type { ContactDto } from 'src/modules/resend/sync/types/contact.dto';
 import type { SyncStepResult } from 'src/modules/resend/sync/types/sync-step-result';
