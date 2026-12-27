@@ -3,7 +3,7 @@
 Automatically captures meeting notes with AI-generated summaries and insights from Fireflies.ai into your Twenty CRM.
 
 ### Current Status
-- Doesn't work with Fireflies webhook yet due to missing headers forwarding in twenty serverless func
+- The webhook needs a server that forwards the signature header. Without `rawBody` (upstream since 2.2.0, not in this fork's 2.0.0) the signature is checked over the body written as compact JSON; a webhook whose sender writes it in another form is refused.
 - Meeting ingestion utility scripts are available for individual meeting insertion and historical meetings with filters with yarn meeting:all
 
 ## Integration Overview
