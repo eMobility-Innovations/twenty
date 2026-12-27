@@ -282,13 +282,15 @@ check_lock(common_layer / "yarn.lock", {"cross-spawn": (7, 1, 1)}, {})
 # are ours to raise (operator, 2026-12-26: "Update them in our copy"); after an upstream sync that
 # brings an old one back, this refuses until it is raised again.
 apps = Path("packages/twenty-apps")
-# twenty-sdk 2.10.1 no longer brings vite and cross-spawn: call-recording has neither any more,
-# apollo-enrich has vite from vitest. A lock from before that SDK fails on axios here.
-sdk_floors = {"axios": (1, 21, 0), "form-data": (4, 0, 6)}
-check_lock(apps / "internal/call-recording/yarn.lock", {**sdk_floors, "zod": (4, 6, 6)}, {})
+# twenty-sdk 2.10.1 no longer brings vite and cross-spawn, so they may be absent; an old one that
+# comes back is refused.
+sdk_floors = {"axios": (1, 21, 0), "form-data": (4, 0, 6), "cross-spawn": (7, 1, 1), "vite": (7, 3, 8),
+              "tar": (8, 0, 2), "undici": (6, 29, 1)}
+check_lock(apps / "internal/call-recording/yarn.lock", {**sdk_floors, "zod": (4, 6, 6)}, {},
+           {"cross-spawn", "vite", "tar", "undici"})
 for app in ("community/apollo-enrich", "community/last-email-interaction", "examples/hello-world",
             "examples/postcard", "internal/self-hosting", "internal/twenty-for-twenty"):
-    check_lock(apps / app / "yarn.lock", {**sdk_floors, "vite": (7, 3, 8), "tar": (8, 0, 2), "undici": (6, 29, 1)}, {})
+    check_lock(apps / app / "yarn.lock", sdk_floors, {}, {"cross-spawn"})
 # rollup-engine has no cross-spawn any more: node-gyp 13.2 dropped it together with tar 7.
 check_lock(apps / "community/rollup-engine/yarn.lock", {"tar": (8, 0, 2), "cross-spawn": (7, 1, 1)}, {}, {"cross-spawn"})
 for app in ("community/ai-meeting-transcript", "community/meeting-transcript", "community/webmetic"):
