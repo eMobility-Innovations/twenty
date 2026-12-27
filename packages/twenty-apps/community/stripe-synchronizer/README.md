@@ -6,6 +6,10 @@ Synchronizes customers from Stripe to Twenty
 - an `apiKey` - go to Settings > API & Webhooks to generate one
 - Stripe secret API key - available in Stripe workbench
 
+- a Twenty server that hands the raw body of a request to the function (`rawBody`, upstream since 2.2.0).
+  Stripe signs the raw body. **The server of this fork (2.0.0) does not hand it over, so every webhook is
+  refused there, also a correctly signed one.**
+
 ## Setup
 1. Synchronize app
 ```bash

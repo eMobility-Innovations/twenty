@@ -76,8 +76,12 @@ they had stopped building when their source moved to `twenty-sdk/define` without
 mailchimp-synchronizer and stripe-synchronizer, `examples/` hello-world and postcard, `internal/`
 call-recording, self-hosting and twenty-for-twenty. The `fork-scope` gate allows these ten folders
 whole, so it no longer flags a change in them; upstream has since removed or rewritten most of them,
-so a sync has to choose there. The desktop demo `packages/twenty-companion` differs in its manifest and in
-`src/main.js`, because electron 42 shows notifications of signed apps only on macOS. A raised seed lockfile reaches only newly written files: workspaces that exist
+so a sync has to choose there. Two of them check signed webhooks and want `rawBody` in the function's
+event, which upstream's server has since 2.2.0 and ours (2.0.0) has not: here stripe-synchronizer
+refuses every webhook, and fireflies accepts only those whose sender writes compact JSON.
+The desktop demo `packages/twenty-companion` differs in its manifest and in `src/main.js`, because
+electron 42 shows notifications of signed apps only on macOS.
+A raised seed lockfile reaches only newly written files: workspaces that exist
 keep the copy in their file storage.
 
 Landed on the trunk 2026-09-21. Until then it lived only on unmerged branches while the patched
