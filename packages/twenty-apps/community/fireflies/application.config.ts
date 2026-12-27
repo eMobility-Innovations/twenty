@@ -46,7 +46,7 @@ export default defineApplication({
     CAPTURE_LOGS: {
       universalIdentifier: 'adbcc267-309d-49b2-af71-76f1299d863e',
       description: 'Capture logs in webhook response for debugging (true/false)',
-      value: 'true',
+      value: 'false',
     },
     FIREFLIES_SUMMARY_STRATEGY: {
       universalIdentifier: '562b43d9-cd47-4ec1-ae16-5cc7ebc9729b',

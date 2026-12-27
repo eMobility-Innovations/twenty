@@ -40,6 +40,7 @@ export class WebhookHandler {
       newContacts: [],
       errors: [],
     };
+    let isVerified = false;
 
     try {
       this.logger.debug('invoked');
@@ -68,7 +69,8 @@ export class WebhookHandler {
 
       // 1) Parse and validate webhook payload and extract headers if wrapped together
       const { payload, extractedHeaders } = this.parsePayload(params);
-      const finalHeaders = extractedHeaders || headers;
+      // Headers of the request win over headers inside the payload.
+      const finalHeaders = headers || extractedHeaders;
 
       this.logger.debug(`payload meetingId=${payload.meetingId} eventType="${payload.eventType}"`);
 
@@ -78,6 +80,7 @@ export class WebhookHandler {
       this.logger.debug(`webhook secret fingerprint=${secretFingerprint}`);
 
       this.verifySignature(payload, finalHeaders, webhookSecret);
+      isVerified = true;
       this.logger.debug('signature verification: ok');
 
       // 3) Fetch meeting data from Fireflies
@@ -185,8 +188,11 @@ export class WebhookHandler {
       this.logger.error(`error: ${message}`);
       result.errors?.push(message);
 
-      // Try to create a failed meeting record for tracking
-      await this.createFailedMeetingRecord(params, message);
+      // Try to create a failed meeting record for tracking. A request nobody
+      // signed must not lead to calls or records.
+      if (isVerified) {
+        await this.createFailedMeetingRecord(params, message);
+      }
     }
 
     return this.addDebugLogs(result);

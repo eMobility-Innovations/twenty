@@ -1,4 +1,4 @@
-import { createHash, createHmac } from 'crypto';
+import { createHash, createHmac, timingSafeEqual } from 'crypto';
 import type { FirefliesWebhookPayload } from './types';
 
 export type SignatureVerificationResult = {
@@ -11,7 +11,8 @@ export const verifyWebhookSignature = (
   signature: string | undefined,
   secret: string
 ): SignatureVerificationResult => {
-  if (!signature) {
+  // Without a secret anybody could sign.
+  if (!signature || !secret) {
     return { isValid: false };
   }
 
@@ -21,7 +22,10 @@ export const verifyWebhookSignature = (
     const computed = hmac.digest('hex');
     const computedSignature = `sha256=${computed}`;
 
-    const isValid = signature === computedSignature;
+    const actual = Buffer.from(signature);
+    const expected = Buffer.from(computedSignature);
+    const isValid =
+      actual.length === expected.length && timingSafeEqual(actual, expected);
 
     return { isValid, computedSignature };
   } catch {
