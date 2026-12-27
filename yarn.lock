@@ -59673,7 +59673,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tar@npm:*":
+"tar@npm:*, tar@npm:^8.0.2":
   version: 8.2.0
   resolution: "tar@npm:8.2.0"
   checksum: 10c0/3889ebf129a4fdddc324007fa6e4414dfb859f29b54970f523adc5c96cd72052a14d8bf541adbbf7347e467ab101f6e6e6eaa6bf662338cd5586c200514d50d6
@@ -59694,7 +59694,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tar@npm:^7.4.3, tar@npm:^7.5.23, tar@npm:^7.5.9":
+"tar@npm:^7.4.3, tar@npm:^7.5.23":
   version: 7.5.24
   resolution: "tar@npm:7.5.24"
   dependencies:
@@ -61258,7 +61258,7 @@ __metadata:
     semver: "npm:7.6.3"
     sharp: "npm:0.32.6"
     stripe: "npm:19.3.1"
-    tar: "npm:^7.5.9"
+    tar: "npm:^8.0.2"
     temporal-polyfill: "npm:^0.3.0"
     transliteration: "npm:2.3.5"
     tsconfig-paths: "npm:^4.2.0"
