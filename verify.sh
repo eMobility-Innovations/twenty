@@ -286,6 +286,8 @@ for app in ("community/apollo-enrich", "internal/call-recording"):
 for app in ("community/last-email-interaction", "examples/hello-world", "examples/postcard",
             "internal/self-hosting", "internal/twenty-for-twenty"):
     check_lock(apps / app / "yarn.lock", {"vite": (7, 3, 8)}, {})
+check_lock(apps / "community/rollup-engine/yarn.lock", {"cross-spawn": (7, 1, 1)}, {})
+check_lock(apps / "community/fireflies/yarn.lock", {"cross-spawn": (7, 1, 1), "handlebars": (4, 7, 10)}, {})
 print("dependency-floors: root, server, seed, common-layer and sample app security floors hold.")
 PYTHON
 
@@ -508,7 +510,7 @@ if [ -n "${DIFF_RANGE:-}" ]; then
 # The root and server manifests, root lockfile, seed manifest and seed lockfile
 # are checked by the dependency-floors gate above, which needs no node_modules
 # and therefore answers on the runner.
-# Added 2026-12-26: the common-layer lockfile and the lockfiles of seven sample apps, each held
+# Added 2026-12-26: the common-layer lockfile and the lockfiles of nine sample apps, each held
 # by a floor in the same gate. Only these files: any other path in those folders is still refused.
 # ---------------------------------------------------------------------------
 # Measured across all 30 gated repos on 2026-08-25, this bites exactly three of them: the
@@ -530,7 +532,7 @@ unexpected="$({
   git diff --name-only
   git diff --cached --name-only
   git ls-files --others --exclude-standard
-} | sort -u | grep -Ev '^($|\.fleet-build-root|\.upstream-sync|\.githooks/pre-push(\.vendored|\.local)?|\.githooks/pre-commit|\.sync-upstream\.conf|README\.md|REPO-CONTRACT\.toml|check-no-workflows\.sh|docs/UPSTREAM-DIVERGENCE\.md|install-hooks\.sh|sync-upstream\.sh|verify\.sh|\.github/workflows/.*|docs/esc-onboarding-wizard\.md|docs/handovers/.*\.md|docs/preflight/.*\.md|esc/.*|scripts/PATCH_MANIFEST\.md|scripts/esc-modified-files\.txt|scripts/verify-esc-[a-z-]+\.sh|\.gitignore|packages/twenty-server/src/engine/core-modules/esc-onboarding/.*|packages/twenty-server/src/database/typeorm/core/migrations/common/[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/2-0/2-0-instance-command-fast-[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/instance-commands\.constant\.ts|packages/twenty-shared/src/types/FeatureFlagKey\.ts|packages/twenty-server/src/engine/core-modules/core-engine\.module\.ts|packages/twenty-server/src/engine/twenty-orm/entity-manager/workspace-entity-manager\.spec\.ts|rc/schema/[a-z-]+\.cjs|rc/schema/README\.md|\.openapi-policy\.toml|todo/.*\.md|package\.json|yarn\.lock|packages/twenty-server/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/yarn\.lock|packages/twenty-server/src/engine/core-modules/logic-function/logic-function-drivers/constants/common-layer-dependencies/yarn\.lock|packages/twenty-apps/(community/(apollo-enrich|last-email-interaction)|examples/(hello-world|postcard)|internal/(call-recording|self-hosting|twenty-for-twenty))/yarn\.lock)$' || true)"
+} | sort -u | grep -Ev '^($|\.fleet-build-root|\.upstream-sync|\.githooks/pre-push(\.vendored|\.local)?|\.githooks/pre-commit|\.sync-upstream\.conf|README\.md|REPO-CONTRACT\.toml|check-no-workflows\.sh|docs/UPSTREAM-DIVERGENCE\.md|install-hooks\.sh|sync-upstream\.sh|verify\.sh|\.github/workflows/.*|docs/esc-onboarding-wizard\.md|docs/handovers/.*\.md|docs/preflight/.*\.md|esc/.*|scripts/PATCH_MANIFEST\.md|scripts/esc-modified-files\.txt|scripts/verify-esc-[a-z-]+\.sh|\.gitignore|packages/twenty-server/src/engine/core-modules/esc-onboarding/.*|packages/twenty-server/src/database/typeorm/core/migrations/common/[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/2-0/2-0-instance-command-fast-[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/instance-commands\.constant\.ts|packages/twenty-shared/src/types/FeatureFlagKey\.ts|packages/twenty-server/src/engine/core-modules/core-engine\.module\.ts|packages/twenty-server/src/engine/twenty-orm/entity-manager/workspace-entity-manager\.spec\.ts|rc/schema/[a-z-]+\.cjs|rc/schema/README\.md|\.openapi-policy\.toml|todo/.*\.md|package\.json|yarn\.lock|packages/twenty-server/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/yarn\.lock|packages/twenty-server/src/engine/core-modules/logic-function/logic-function-drivers/constants/common-layer-dependencies/yarn\.lock|packages/twenty-apps/(community/(apollo-enrich|last-email-interaction|fireflies|rollup-engine)|examples/(hello-world|postcard)|internal/(call-recording|self-hosting|twenty-for-twenty))/yarn\.lock)$' || true)"
 
 if [ -n "$unexpected" ]; then
   {
