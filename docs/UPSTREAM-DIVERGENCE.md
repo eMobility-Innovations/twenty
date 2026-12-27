@@ -66,8 +66,8 @@ The `dependency-floors` gate covers nodemailer across the root, server and seed 
 and the root and seed lockfiles. The SMTP type compatibility patch lives under
 `esc/overlay/` and is documented in Category 5 of `scripts/PATCH_MANIFEST.md`.
 
-It also holds floors for vite (7.3.8), cross-spawn (7.1.1) and handlebars (4.7.10) in lockfiles this
-fork raised above upstream on 2026-12-26 and 2026-12-27: nine sample apps under `packages/twenty-apps`, the seed lockfile and the
+It also holds floors for vite (7.3.8), cross-spawn (7.1.1), handlebars (4.7.10), axios (1.21.0), form-data (4.0.6) and tar (8.0.2) in lockfiles this
+fork raised above upstream on 2026-12-26 and 2026-12-27: twelve sample apps under `packages/twenty-apps`, the seed lockfile and the
 common-layer lockfile of the logic functions. The sample apps are never deployed here, but
 scanners rate their lockfiles. An upstream sync that brings an old lockfile back is refused until it
 is raised again. A raised seed lockfile reaches only newly written files: workspaces that exist
