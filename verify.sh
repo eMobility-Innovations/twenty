@@ -245,7 +245,8 @@ legacy = {
     "handlebars": {"4.7.8"},
     "tar": {"^6.0.5", "^6.1.0", "^6.1.11", "^6.1.15", "^6.2.1"},
 }
-def check_lock(path, floors, legacy):
+# A package in may_be_absent has the same floor, but the lockfile may do without it.
+def check_lock(path, floors, legacy, may_be_absent=frozenset()):
     blocks = re.split(r"(?m)^(?=\S)", path.read_text())
     seen = set()
     for block in blocks:
@@ -263,7 +264,7 @@ def check_lock(path, floors, legacy):
                 fail(f"{path} {descriptor} has a resolution inconsistent with version {version[1]}")
             seen.add(name)
 
-    if missing := floors.keys() - seen:
+    if missing := floors.keys() - seen - may_be_absent:
         fail(f"{path} is missing protected entries for {', '.join(sorted(missing))}")
 
 server = Path("packages/twenty-server")
@@ -287,7 +288,7 @@ for app in ("community/last-email-interaction", "examples/hello-world", "example
             "internal/self-hosting", "internal/twenty-for-twenty"):
     check_lock(apps / app / "yarn.lock", {"vite": (7, 3, 8)}, {})
 # rollup-engine has no cross-spawn any more: node-gyp 13.2 dropped it together with tar 7.
-check_lock(apps / "community/rollup-engine/yarn.lock", {"tar": (8, 0, 2)}, {})
+check_lock(apps / "community/rollup-engine/yarn.lock", {"tar": (8, 0, 2), "cross-spawn": (7, 1, 1)}, {}, {"cross-spawn"})
 for app in ("community/ai-meeting-transcript", "community/meeting-transcript", "community/webmetic"):
     check_lock(apps / app / "yarn.lock", {"axios": (1, 21, 0), "form-data": (4, 0, 6)}, {})
 check_lock(apps / "community/fireflies/yarn.lock", {"cross-spawn": (7, 1, 1), "handlebars": (4, 7, 10), "axios": (1, 21, 0), "form-data": (4, 0, 6)}, {})
