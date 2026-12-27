@@ -1,5 +1,5 @@
 // Main exports for the Fireflies integration
-export { config, main } from './receive-fireflies-notes';
+export { main } from './receive-fireflies-notes';
 
 // Types
 export type {

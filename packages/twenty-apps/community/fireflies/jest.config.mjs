@@ -5,7 +5,13 @@ const jestConfig = {
   moduleFileExtensions: ['ts', 'js'],
   transform: {
     '^.+\\.ts$': 'ts-jest',
+    // uuid, which twenty-sdk loads, is an ES module only.
+    '/node_modules/uuid/.+\\.js$': [
+      'ts-jest',
+      { tsconfig: { allowJs: true, module: 'commonjs' }, diagnostics: false },
+    ],
   },
+  transformIgnorePatterns: ['/node_modules/(?!uuid/)'],
   testMatch: [
     '<rootDir>/src/**/__tests__/**/*.(test|spec).{js,ts}',
     '<rootDir>/src/**/?(*.)(test|spec).{js,ts}',

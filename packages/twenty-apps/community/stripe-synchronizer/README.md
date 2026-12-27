@@ -6,6 +6,10 @@ Synchronizes customers from Stripe to Twenty
 - an `apiKey` - go to Settings > API & Webhooks to generate one
 - Stripe secret API key - available in Stripe workbench
 
+- a Twenty server that hands the raw body of a request to the function (`rawBody`, upstream since 2.2.0).
+  Stripe signs the raw body. **The server of this fork (2.0.0) does not hand it over, so every webhook is
+  refused there, also a correctly signed one.**
+
 ## Setup
 1. Synchronize app
 ```bash
@@ -17,10 +21,10 @@ yarn sync
 - events: customer.subscription.created and customer.subscription.updated
 - webhook endpoint
 - destination: `{TWENTY_URL}/s/webhook/stripe`, e.g. https://workspace.twenty.com/s/webhook/stripe
-3. Go to Twenty > Settings > Integrations > Stripe synchronizer > Settings and add values
+3. Go to Twenty > Settings > Integrations > Stripe synchronizer > Settings and add values. `STRIPE_WEBHOOK_SECRET` is the signing secret (`whsec_...`) that Stripe shows for the webhook; requests without its signature are refused
 
 ## Flow
-1. Retrieve Stripe webhook
+1. Retrieve Stripe webhook and check its signature, if it's not valid, exit
 2. Check if it's either subscription created or updated, if not, exit
 3. Read customer ID, sub status and quantity from webhook
 4. Read customer data from Stripe API, if business name is empty, exit
@@ -32,6 +36,4 @@ yarn sync
 - customers will be added to Twenty People object only if their name and email are filled with data, otherwise app will throw an error 
 
 ## Todo
-- add validation of signature key from Stripe to ensure that incoming request is valid
-  (possible once request headers are exposed to serverless functions)
 - update app so it'll use provided Twenty generated object with native types from workspace once extending objects is possible

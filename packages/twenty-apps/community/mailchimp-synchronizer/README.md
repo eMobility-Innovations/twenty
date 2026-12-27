@@ -10,7 +10,6 @@ Synchronizing contacts between Twenty and Mailchimp
 ```bash
 cd packages/twenty-apps/community/mailchimp-synchronizer
 yarn auth
-yarn generate
 yarn sync
 ```
 2. Go to Settings > Integrations > Mailchimp synchronizer > Settings and add required variables

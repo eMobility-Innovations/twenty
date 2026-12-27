@@ -1,6 +1,11 @@
 import axios from 'axios';
-import { type DatabaseEventPayload, type FunctionConfig, type ObjectRecordCreateEvent, type ObjectRecordUpdateEvent } from 'twenty-sdk/define';
-import Twenty, { type Person } from '../generated';
+import { CoreApiClient } from 'twenty-client-sdk/core';
+import {
+  type DatabaseEventPayload,
+  type ObjectRecordCreateEvent,
+  type ObjectRecordUpdateEvent,
+  defineLogicFunction,
+} from 'twenty-sdk/define';
 
 const MAILCHIMP_API_URL: string =
   process.env.MAILCHIMP_SERVER_PREFIX !== '' &&
@@ -79,11 +84,11 @@ type twentyPerson = {
 };
 
 type DatabaseEvent =
-  | DatabaseEventPayload<ObjectRecordCreateEvent<Person>>
-  | DatabaseEventPayload<ObjectRecordUpdateEvent<Person>>;
+  | DatabaseEventPayload<ObjectRecordCreateEvent<twentyPerson>>
+  | DatabaseEventPayload<ObjectRecordUpdateEvent<twentyPerson>>;
 
 const fetchCompanyData = async (companyId: string): Promise<twentyCompany> => {
-  const { company } = await new Twenty().query({
+  const { company } = await new CoreApiClient().query({
     company: {
       __args: { filter: { id: { eq: companyId } } },
       name: true,
@@ -424,19 +429,9 @@ export const main = async (
   }
 };
 
-export const config: FunctionConfig = {
+export default defineLogicFunction({
   universalIdentifier: '83319670-775b-4862-b133-5c353e594151',
-  name: 'mailchimp-synchronizer',
-  triggers: [
-    {
-      universalIdentifier: 'e627ff6f-0a0c-48b2-bdbb-31967489ec96',
-      type: 'databaseEvent',
-      eventName: 'person.created',
-    },
-    {
-      universalIdentifier: '657ece26-4478-4408-a257-4e9e16cce279',
-      type: 'databaseEvent',
-      eventName: 'person.updated',
-    },
-  ],
-};
+  name: 'mailchimp-synchronizer-person-created',
+  handler: main,
+  databaseEventTriggerSettings: { eventName: 'person.created' },
+});

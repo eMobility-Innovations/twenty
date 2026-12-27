@@ -245,7 +245,8 @@ legacy = {
     "handlebars": {"4.7.8"},
     "tar": {"^6.0.5", "^6.1.0", "^6.1.11", "^6.1.15", "^6.2.1"},
 }
-def check_lock(path, floors, legacy):
+# A package in may_be_absent has the same floor, but the lockfile may do without it.
+def check_lock(path, floors, legacy, may_be_absent=frozenset()):
     blocks = re.split(r"(?m)^(?=\S)", path.read_text())
     seen = set()
     for block in blocks:
@@ -263,7 +264,7 @@ def check_lock(path, floors, legacy):
                 fail(f"{path} {descriptor} has a resolution inconsistent with version {version[1]}")
             seen.add(name)
 
-    if missing := floors.keys() - seen:
+    if missing := floors.keys() - seen - may_be_absent:
         fail(f"{path} is missing protected entries for {', '.join(sorted(missing))}")
 
 server = Path("packages/twenty-server")
@@ -286,6 +287,26 @@ for app in ("community/apollo-enrich", "internal/call-recording"):
 for app in ("community/last-email-interaction", "examples/hello-world", "examples/postcard",
             "internal/self-hosting", "internal/twenty-for-twenty"):
     check_lock(apps / app / "yarn.lock", {"vite": (7, 3, 8)}, {})
+# rollup-engine has no cross-spawn any more: node-gyp 13.2 dropped it together with tar 7.
+check_lock(apps / "community/rollup-engine/yarn.lock", {"tar": (8, 0, 2), "cross-spawn": (7, 1, 1)}, {}, {"cross-spawn"})
+for app in ("community/ai-meeting-transcript", "community/meeting-transcript", "community/webmetic"):
+    check_lock(apps / app / "yarn.lock", {"axios": (1, 21, 0), "form-data": (4, 0, 6)}, {})
+check_lock(apps / "community/fireflies/yarn.lock", {"cross-spawn": (7, 1, 1), "handlebars": (4, 7, 10), "axios": (1, 21, 0), "form-data": (4, 0, 6)}, {})
+for app in ("community/mailchimp-synchronizer", "community/stripe-synchronizer"):
+    check_lock(apps / app / "yarn.lock", {"axios": (1, 21, 0), "form-data": (4, 0, 6)}, {})
+# Upstream's websites and desktop demo: not deployed here, but their manifests are scanned.
+for package, wanted in {
+    "twenty-companion": {"zod": (4, 6, 6)},
+    "twenty-website": {"next": (15, 5, 29), "drizzle-orm": (0, 45, 2)},
+    "twenty-website-new": {"next": (16, 4, 5), "sharp": (0, 35, 5)},
+}.items():
+    manifest = Path("packages") / package / "package.json"
+    content = json.loads(manifest.read_text())
+    declared = {**content.get("devDependencies", {}), **content.get("dependencies", {})}
+    for name, floor in wanted.items():
+        version = re.fullmatch(rf"\^?{stable_version}", declared.get(name, ""))
+        if not version or tuple(map(int, version.groups())) < floor:
+            fail(f"{manifest} {name} must ask for {'.'.join(map(str, floor))} or newer")
 print("dependency-floors: root, server, seed, common-layer and sample app security floors hold.")
 PYTHON
 
@@ -508,8 +529,10 @@ if [ -n "${DIFF_RANGE:-}" ]; then
 # The root and server manifests, root lockfile, seed manifest and seed lockfile
 # are checked by the dependency-floors gate above, which needs no node_modules
 # and therefore answers on the runner.
-# Added 2026-12-26: the common-layer lockfile and the lockfiles of seven sample apps, each held
+# Added 2026-12-26: the common-layer lockfile and the lockfiles of four sample apps, each held
 # by a floor in the same gate. Only these files: any other path in those folders is still refused.
+# Widened 2026-12-27 (operator: repair the sample apps, do not remove them): the whole folder of
+# the ten sample apps that did not build and are repaired here. Every other app is still refused.
 # ---------------------------------------------------------------------------
 # Measured across all 30 gated repos on 2026-08-25, this bites exactly three of them: the
 # 22 others with a checkout carry no path allowlist at all, and the three that do
@@ -530,7 +553,7 @@ unexpected="$({
   git diff --name-only
   git diff --cached --name-only
   git ls-files --others --exclude-standard
-} | sort -u | grep -Ev '^($|\.fleet-build-root|\.upstream-sync|\.githooks/pre-push(\.vendored|\.local)?|\.githooks/pre-commit|\.sync-upstream\.conf|README\.md|REPO-CONTRACT\.toml|check-no-workflows\.sh|docs/UPSTREAM-DIVERGENCE\.md|install-hooks\.sh|sync-upstream\.sh|verify\.sh|\.github/workflows/.*|docs/esc-onboarding-wizard\.md|docs/handovers/.*\.md|docs/preflight/.*\.md|esc/.*|scripts/PATCH_MANIFEST\.md|scripts/esc-modified-files\.txt|scripts/verify-esc-[a-z-]+\.sh|\.gitignore|packages/twenty-server/src/engine/core-modules/esc-onboarding/.*|packages/twenty-server/src/database/typeorm/core/migrations/common/[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/2-0/2-0-instance-command-fast-[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/instance-commands\.constant\.ts|packages/twenty-shared/src/types/FeatureFlagKey\.ts|packages/twenty-server/src/engine/core-modules/core-engine\.module\.ts|packages/twenty-server/src/engine/twenty-orm/entity-manager/workspace-entity-manager\.spec\.ts|rc/schema/[a-z-]+\.cjs|rc/schema/README\.md|\.openapi-policy\.toml|todo/.*\.md|package\.json|yarn\.lock|packages/twenty-server/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/yarn\.lock|packages/twenty-server/src/engine/core-modules/logic-function/logic-function-drivers/constants/common-layer-dependencies/yarn\.lock|packages/twenty-apps/(community/(apollo-enrich|last-email-interaction)|examples/(hello-world|postcard)|internal/(call-recording|self-hosting|twenty-for-twenty))/yarn\.lock)$' || true)"
+} | sort -u | grep -Ev '^($|\.fleet-build-root|\.upstream-sync|\.githooks/pre-push(\.vendored|\.local)?|\.githooks/pre-commit|\.sync-upstream\.conf|README\.md|REPO-CONTRACT\.toml|check-no-workflows\.sh|docs/UPSTREAM-DIVERGENCE\.md|install-hooks\.sh|sync-upstream\.sh|verify\.sh|\.github/workflows/.*|docs/esc-onboarding-wizard\.md|docs/handovers/.*\.md|docs/preflight/.*\.md|esc/.*|scripts/PATCH_MANIFEST\.md|scripts/esc-modified-files\.txt|scripts/verify-esc-[a-z-]+\.sh|\.gitignore|packages/twenty-server/src/engine/core-modules/esc-onboarding/.*|packages/twenty-server/src/database/typeorm/core/migrations/common/[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/2-0/2-0-instance-command-fast-[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/instance-commands\.constant\.ts|packages/twenty-shared/src/types/FeatureFlagKey\.ts|packages/twenty-server/src/engine/core-modules/core-engine\.module\.ts|packages/twenty-server/src/engine/twenty-orm/entity-manager/workspace-entity-manager\.spec\.ts|rc/schema/[a-z-]+\.cjs|rc/schema/README\.md|\.openapi-policy\.toml|todo/.*\.md|package\.json|yarn\.lock|packages/twenty-server/package\.json|packages/twenty-(companion|website|website-new)/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/yarn\.lock|packages/twenty-server/src/engine/core-modules/logic-function/logic-function-drivers/constants/common-layer-dependencies/yarn\.lock|packages/twenty-apps/community/(ai-meeting-transcript|meeting-transcript|rollup-engine|webmetic)/yarn\.lock|packages/twenty-apps/(community/(apollo-enrich|fireflies|last-email-interaction|mailchimp-synchronizer|stripe-synchronizer)|examples/(hello-world|postcard)|internal/(call-recording|self-hosting|twenty-for-twenty))/.*)$' || true)"
 
 # Added 2026-12-27: single upstream source files with one line of ours, listed in
 # docs/UPSTREAM-DIVERGENCE.md ("Lines a raised package needs"). The type check covers them.

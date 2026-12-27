@@ -1,5 +1,5 @@
 // Serverless function entry point - re-exports from src/lib
-export { config, main } from '../../../src';
+export { main } from '../../../src';
 export type {
     FirefliesMeetingData,
     FirefliesParticipant,
