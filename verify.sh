@@ -290,11 +290,9 @@ for app in ("community/last-email-interaction", "examples/hello-world", "example
 check_lock(apps / "community/rollup-engine/yarn.lock", {"tar": (8, 0, 2)}, {})
 for app in ("community/ai-meeting-transcript", "community/meeting-transcript", "community/webmetic"):
     check_lock(apps / app / "yarn.lock", {"axios": (1, 21, 0), "form-data": (4, 0, 6)}, {})
-# Removed from our copy (operator, 2026-12-27): they no longer build. An upstream sync that brings
-# one back is refused here until it is removed again.
-for app in ("fireflies", "mailchimp-synchronizer", "stripe-synchronizer"):
-    if (apps / "community" / app).exists():
-        fail(f"{apps / 'community' / app} was removed from this fork and must not come back")
+check_lock(apps / "community/fireflies/yarn.lock", {"cross-spawn": (7, 1, 1), "handlebars": (4, 7, 10), "axios": (1, 21, 0), "form-data": (4, 0, 6)}, {})
+for app in ("community/mailchimp-synchronizer", "community/stripe-synchronizer"):
+    check_lock(apps / app / "yarn.lock", {"axios": (1, 21, 0), "form-data": (4, 0, 6)}, {})
 # Upstream's websites and desktop demo: not deployed here, but their manifests are scanned.
 for package, wanted in {
     "twenty-companion": {"zod": (4, 6, 6)},
@@ -530,8 +528,10 @@ if [ -n "${DIFF_RANGE:-}" ]; then
 # The root and server manifests, root lockfile, seed manifest and seed lockfile
 # are checked by the dependency-floors gate above, which needs no node_modules
 # and therefore answers on the runner.
-# Added 2026-12-26: the common-layer lockfile and the lockfiles of nine sample apps, each held
+# Added 2026-12-26: the common-layer lockfile and the lockfiles of four sample apps, each held
 # by a floor in the same gate. Only these files: any other path in those folders is still refused.
+# Widened 2026-12-27 (operator: repair the sample apps, do not remove them): the whole folder of
+# the ten sample apps that did not build and are repaired here. Every other app is still refused.
 # ---------------------------------------------------------------------------
 # Measured across all 30 gated repos on 2026-08-25, this bites exactly three of them: the
 # 22 others with a checkout carry no path allowlist at all, and the three that do
@@ -552,7 +552,7 @@ unexpected="$({
   git diff --name-only
   git diff --cached --name-only
   git ls-files --others --exclude-standard
-} | sort -u | grep -Ev '^($|\.fleet-build-root|\.upstream-sync|\.githooks/pre-push(\.vendored|\.local)?|\.githooks/pre-commit|\.sync-upstream\.conf|README\.md|REPO-CONTRACT\.toml|check-no-workflows\.sh|docs/UPSTREAM-DIVERGENCE\.md|install-hooks\.sh|sync-upstream\.sh|verify\.sh|\.github/workflows/.*|docs/esc-onboarding-wizard\.md|docs/handovers/.*\.md|docs/preflight/.*\.md|esc/.*|scripts/PATCH_MANIFEST\.md|scripts/esc-modified-files\.txt|scripts/verify-esc-[a-z-]+\.sh|\.gitignore|packages/twenty-server/src/engine/core-modules/esc-onboarding/.*|packages/twenty-server/src/database/typeorm/core/migrations/common/[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/2-0/2-0-instance-command-fast-[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/instance-commands\.constant\.ts|packages/twenty-shared/src/types/FeatureFlagKey\.ts|packages/twenty-server/src/engine/core-modules/core-engine\.module\.ts|packages/twenty-server/src/engine/twenty-orm/entity-manager/workspace-entity-manager\.spec\.ts|rc/schema/[a-z-]+\.cjs|rc/schema/README\.md|\.openapi-policy\.toml|todo/.*\.md|package\.json|yarn\.lock|packages/twenty-server/package\.json|packages/twenty-(companion|website|website-new)/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/yarn\.lock|packages/twenty-server/src/engine/core-modules/logic-function/logic-function-drivers/constants/common-layer-dependencies/yarn\.lock|packages/twenty-apps/(community/(ai-meeting-transcript|apollo-enrich|last-email-interaction|meeting-transcript|rollup-engine|webmetic)|examples/(hello-world|postcard)|internal/(call-recording|self-hosting|twenty-for-twenty))/yarn\.lock|packages/twenty-apps/community/(fireflies|mailchimp-synchronizer|stripe-synchronizer)/.*)$' || true)"
+} | sort -u | grep -Ev '^($|\.fleet-build-root|\.upstream-sync|\.githooks/pre-push(\.vendored|\.local)?|\.githooks/pre-commit|\.sync-upstream\.conf|README\.md|REPO-CONTRACT\.toml|check-no-workflows\.sh|docs/UPSTREAM-DIVERGENCE\.md|install-hooks\.sh|sync-upstream\.sh|verify\.sh|\.github/workflows/.*|docs/esc-onboarding-wizard\.md|docs/handovers/.*\.md|docs/preflight/.*\.md|esc/.*|scripts/PATCH_MANIFEST\.md|scripts/esc-modified-files\.txt|scripts/verify-esc-[a-z-]+\.sh|\.gitignore|packages/twenty-server/src/engine/core-modules/esc-onboarding/.*|packages/twenty-server/src/database/typeorm/core/migrations/common/[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/2-0/2-0-instance-command-fast-[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/instance-commands\.constant\.ts|packages/twenty-shared/src/types/FeatureFlagKey\.ts|packages/twenty-server/src/engine/core-modules/core-engine\.module\.ts|packages/twenty-server/src/engine/twenty-orm/entity-manager/workspace-entity-manager\.spec\.ts|rc/schema/[a-z-]+\.cjs|rc/schema/README\.md|\.openapi-policy\.toml|todo/.*\.md|package\.json|yarn\.lock|packages/twenty-server/package\.json|packages/twenty-(companion|website|website-new)/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/yarn\.lock|packages/twenty-server/src/engine/core-modules/logic-function/logic-function-drivers/constants/common-layer-dependencies/yarn\.lock|packages/twenty-apps/community/(ai-meeting-transcript|meeting-transcript|rollup-engine|webmetic)/yarn\.lock|packages/twenty-apps/(community/(apollo-enrich|fireflies|last-email-interaction|mailchimp-synchronizer|stripe-synchronizer)|examples/(hello-world|postcard)|internal/(call-recording|self-hosting|twenty-for-twenty))/.*)$' || true)"
 
 if [ -n "$unexpected" ]; then
   {
