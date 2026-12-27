@@ -1,5 +1,7 @@
-import { defineLogicFunction, RoutePayload } from "twenty-sdk/define";
+import { isValidOAuthProof } from 'src/utils/oauth-proof';
+import { getOAuthRedirectUri } from 'src/utils/oauth-redirect-uri';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { defineLogicFunction, type RoutePayload } from 'twenty-sdk/define';
 
 export const OAUTH_TOKEN_PAIRS_PATH = '/oauth/token-pairs';
 
@@ -22,7 +24,7 @@ const getAuthenticationTokenPairs = async (
     client_id: clientId,
     client_secret: clientSecret,
     code: code,
-    redirect_uri: 'https://hjsm0q38-3000.uks1.devtunnels.ms/auth/oauth-propagator/callback',
+    redirect_uri: getOAuthRedirectUri(),
   });
 
   const response = await fetch('https://app.apollo.io/api/v1/oauth/token', {
@@ -34,17 +36,28 @@ const getAuthenticationTokenPairs = async (
   });
 
   if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Failed to exchange code for tokens: ${response.status} - ${errorText}`);
+    throw new Error(`Failed to exchange code for tokens: ${response.status}`);
   }
 
   return response.json();
 };
 
-const handler = async (event: RoutePayload): Promise<any> => {
-  const { queryStringParameters: { code } } = event;
+export const handler = async (
+  event: RoutePayload<{ code?: unknown; proof?: unknown }>,
+): Promise<{ success: true }> => {
+  const { code, proof } = event.body ?? {};
 
-  if (!code) {
+  // This route cannot ask for a signed-in user: the browser comes back from
+  // Apollo without a token of Twenty. The proof takes its place.
+  if (!isValidOAuthProof(proof, process.env.APOLLO_CLIENT_SECRET ?? '')) {
+    throw new Error('The sign-in was not started here or has expired');
+  }
+
+  if (process.env.APOLLO_ACCESS_TOKEN) {
+    throw new Error('Apollo is already connected');
+  }
+
+  if (typeof code !== 'string' || code === '') {
     throw new Error('Code is required');
   }
 
@@ -79,18 +92,19 @@ const handler = async (event: RoutePayload): Promise<any> => {
         },
     },
   });
-  return {tokenPairs};
+  
+  return { success: true };
 };
 
 export default defineLogicFunction({
   universalIdentifier: '7ccc63a7-ece1-44c0-adbe-805a1baea03a',
   name: 'get-authentication-token-pairs',
-  description: 'Returns the Apollo authentication token pairs',
+  description: 'Exchanges the Apollo code for tokens and stores them',
   timeoutSeconds: 10,
   handler,
   httpRouteTriggerSettings: {
     path: OAUTH_TOKEN_PAIRS_PATH,
-    httpMethod: 'GET',
+    httpMethod: 'POST',
     isAuthRequired: false,
   },
 });

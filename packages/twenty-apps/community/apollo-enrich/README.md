@@ -49,3 +49,9 @@ To learn more about Twenty applications, take a look at the following resources:
 - Join our [Discord](https://discord.gg/cx5n4Jzs57)
 
 You can check out [the Twenty GitHub repository](https://github.com/twentyhq/twenty) - your feedback and contributions are welcome!
+
+## Connecting Apollo
+
+- Set `APOLLO_CLIENT_ID`, `APOLLO_CLIENT_SECRET`, `APOLLO_OAUTH_URL` and `APOLLO_REGISTERED_URL` first. The last one is the address of your Twenty server; `<address>/auth/oauth-propagator/callback` has to be registered as the redirect address in Apollo.
+- A sign-in has to be finished within ten minutes.
+- To connect another Apollo account, empty `APOLLO_ACCESS_TOKEN` in the settings of the application first. A connection is never replaced by a new sign-in.
