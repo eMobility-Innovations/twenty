@@ -1,10 +1,9 @@
-import { type ApplicationConfig } from 'twenty-sdk/define';
+import { defineApplication } from 'twenty-sdk/define';
 
-const config: ApplicationConfig = {
+export default defineApplication({
   universalIdentifier: '1eadac4e-db9f-4cce-b20b-de75f41e34dc',
   displayName: 'Mailchimp synchronizer',
   description: 'Synchronizes Twenty contacts in Mailchimp',
-  icon: "IconMailFast",
   applicationVariables: {
     MAILCHIMP_API_KEY: {
       universalIdentifier: 'f10d4e8a-8055-4eb2-b9ad-efd69d43b1f0',
@@ -51,11 +50,9 @@ const config: ApplicationConfig = {
     },
     UPDATE_PERSON: {
       universalIdentifier: '9d753e1e-4408-40ca-b0f0-5c7e8625c2aa',
-      isSecret: true,
+      isSecret: false,
       value: 'false',
       description: 'Set to true if you want to update record in Mailchimp if it exists',
     },
   },
-};
-
-export default config;
+});

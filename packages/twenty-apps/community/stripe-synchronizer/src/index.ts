@@ -1,5 +1,6 @@
 import axios from 'axios';
-import { type FunctionConfig } from 'twenty-sdk/define';
+import { type RoutePayload, defineLogicFunction } from 'twenty-sdk/define';
+import { isValidStripeSignature } from './utils/stripe-signature';
 import {
   type stripeCustomer,
   type stripeEvent,
@@ -316,15 +317,14 @@ const updateTwentyPerson = async (
 };
 
 export const main = async (
-  params: Record<string, any>,
+  event: RoutePayload,
 ): Promise<object | undefined> => {
   if (TWENTY_API_KEY === '' || STRIPE_API_KEY === '') {
     throw new Error('Missing variables');
   }
 
   try {
-    // TODO: add validation of signature key from Stripe (not possible at the moment as headers aren't accessible in serverless functions)
-    const stripe = params as stripeEvent;
+    const stripe = event.body as stripeEvent;
     const allowed_types: string[] = [
       'customer.subscription.created',
       'customer.subscription.updated',
@@ -490,16 +490,30 @@ export const main = async (
   }
 };
 
-export const config: FunctionConfig = {
+export const handler = async (
+  event: RoutePayload,
+): Promise<object | undefined> => {
+  const isSigned = isValidStripeSignature(
+    event.rawBody,
+    event.headers['stripe-signature'],
+    process.env.STRIPE_WEBHOOK_SECRET ?? '',
+  );
+
+  if (!isSigned) {
+    throw new Error('Invalid Stripe signature');
+  }
+
+  return main(event);
+};
+
+export default defineLogicFunction({
   universalIdentifier: 'cd15a738-18a5-406e-8b83-959dc52ebe14',
   name: 'stripe',
-  triggers: [
-    {
-      universalIdentifier: '55f58e19-d832-43c4-9f8b-3f29fc05c162',
-      type: 'route',
-      path: '/webhook/stripe',
-      httpMethod: 'POST',
-      isAuthRequired: false,
-    },
-  ],
-};
+  handler,
+  httpRouteTriggerSettings: {
+    path: '/webhook/stripe',
+    httpMethod: 'POST',
+    isAuthRequired: false,
+    forwardedRequestHeaders: ['stripe-signature'],
+  },
+});
