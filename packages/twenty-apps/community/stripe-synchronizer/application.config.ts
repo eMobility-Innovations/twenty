@@ -20,5 +20,11 @@ export default defineApplication({
       isSecret: true,
       description: 'Required to send request to Stripe',
     },
+    STRIPE_WEBHOOK_SECRET: {
+      universalIdentifier: 'a57e2783-0048-4f62-b0e3-6d5debe088bf',
+      isSecret: true,
+      description:
+        'Required to accept webhooks: the signing secret (whsec_...) of the webhook endpoint in Stripe',
+    },
   },
 });
