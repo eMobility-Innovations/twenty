@@ -80,6 +80,14 @@ image ran in production — the image CT175 runs was not reproducible from anyth
 it patches, which is the one way this design fails silently: `esc-apply.sh` cannot tell a rename
 from a new file, so it would create the path and the patch would simply not be in the build.
 
+### Lines a raised package needs
+
+Upstream source files that carry one line of ours because a security release changed a type.
+On an upstream sync take upstream's version once it compiles with our lockfile.
+
+- `packages/twenty-server/src/utils/image.ts`: `String(contentType)`. axios 1.21 and later, the
+  first versions without open advisories, type a response header as more than a string.
+
 ### ESC self-onboarding wizard
 
 Redmine [#19873](https://redmine.fiszu.com/issues/19873); documented in
