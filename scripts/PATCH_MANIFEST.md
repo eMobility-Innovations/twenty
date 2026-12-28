@@ -437,6 +437,48 @@ described in Category 3.
 
 ---
 
+## Category 7: a deleted CalDAV event does not lose the other changes
+
+### Why this patch exists
+
+When an event was deleted on a CalDAV server, the server lists it with 404 in the next
+sync. Upstream 2.0.0 asks for that event again together with the changed ones, tsdav
+throws on the first 404, the error is only logged and the sync cursor moves on. Every new
+or changed event of that round is lost until it changes again. Measured 2026-12-28 on the
+trunk 81231d6b17c7 with a small CalDAV server.
+
+### The patch (single file, one method)
+
+`caldav.client.ts`, `getEvents` and the new `fetchCalendarObjects`, which replaces tsdav's
+`calendarMultiGet` because that one throws on the first bad entry:
+
+| The server's answer | Other events | Cursor |
+|---|---|---|
+| an event with 404 or 410 | come | moves |
+| an event with another 4xx | come, one warning | moves |
+| an event with 429 or 5xx | come, one warning | stays, the next round asks again |
+| the whole request fails | none | stays |
+
+NOT changed, all as in upstream 2.0.0:
+
+- a deleted event stays in the CRM;
+- when the FIRST request of a round (sync-collection) fails as a whole, the cursor still
+  moves on and the changes of that round are lost;
+- the new cursor is read after the events, so a change made on the server in between is
+  never asked for.
+
+### Verification
+
+`esc/new/.../caldav/lib/__tests__/caldav.client.spec.ts`; `verify.sh` runs it when
+node_modules is present. `verify-esc-features.sh` checks that the patch is in the tree.
+
+### Maintenance
+
+Upstream main repaired this in another structure (`caldav-fetch-events.service.ts`). Drop
+the overlay file and the spec when the fork reaches a version that has that file.
+
+---
+
 ## Licensing / legal (AGPLv3)
 
 - Twenty is **AGPLv3**. Modifying it and self-hosting is permitted; AGPL §13 only
@@ -475,7 +517,7 @@ Do **not** touch the separate `twenty-rc` (v1.17) stack on CT 175 — only `twen
 
 ## File index
 
-- `esc/overlay/` — patched upstream files (mirror upstream paths). Currently seven files;
+- `esc/overlay/` — patched upstream files (mirror upstream paths). Currently eight files;
   `scripts/esc-modified-files.txt` is the flat list and must match this directory exactly.
 - `esc/esc-apply.sh` — overlay installer / re-apply-after-upgrade.
 - `scripts/verify-esc-features.sh` — post-apply verification.

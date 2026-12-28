@@ -19,6 +19,7 @@ NAV_REL=packages/twenty-front/src/modules/navigation/components/NavigationDrawer
 TOUR_REL=packages/twenty-front/src/modules/esc-tour
 SMTP_CLIENT_REL=packages/twenty-server/src/modules/messaging/message-import-manager/drivers/smtp/providers/smtp-client.provider.ts
 SMTP_DRIVER_REL=packages/twenty-server/src/engine/core-modules/email/drivers/smtp.driver.ts
+CALDAV_REL=packages/twenty-server/src/modules/calendar/calendar-event-import-manager/drivers/caldav/lib/caldav.client.ts
 
 # A fixture APP_DIR whose files are the OVERLAY's, i.e. a correctly applied tree.
 # verify-esc-features.sh derives APP_DIR from its own location, so the script is copied
@@ -49,6 +50,9 @@ make_applied_tree() {
   mkdir -p "${root}/$(dirname "${PICKER_REL}")"
   cp "${REPO_DIR}/esc/overlay/${PICKER_REL}" "${root}/${PICKER_REL}"
   cp -R "${REPO_DIR}/esc/new/${WORD_SEARCH_REL}" "${root}/$(dirname "${WORD_SEARCH_REL}")/"
+
+  mkdir -p "${root}/$(dirname "${CALDAV_REL}")"
+  cp "${REPO_DIR}/esc/overlay/${CALDAV_REL}" "${root}/${CALDAV_REL}"
 
   for smtp_rel in "${SMTP_DRIVER_REL}" "${SMTP_CLIENT_REL}"; do
     mkdir -p "${root}/$(dirname "${smtp_rel}")"
@@ -306,5 +310,23 @@ for smtp_rel in "${SMTP_DRIVER_REL}" "${SMTP_CLIENT_REL}"; do
   assert_exit 1 $rc && assert_contains "${out}" "${smtp_file} still uses nodemailer/lib/smtp-connection" && pass
   teardown_scratch
 done
+
+printf '\n== CalDAV: a deleted event does not lose the other changes\n'
+
+begin "the upstream caldav.client.ts fails the CalDAV check"
+setup_scratch
+tree="$(make_applied_tree)"
+cp "${REPO_DIR}/${CALDAV_REL}" "${tree}/${CALDAV_REL}"
+out="$(run_verifier "${tree}")"; rc=$?
+assert_exit 1 $rc && assert_contains "${out}" "caldav.client.ts asks for deleted events again" && pass
+teardown_scratch
+
+begin "a caldav.client.ts that moves the cursor after an error fails the CalDAV check"
+setup_scratch
+tree="$(make_applied_tree)"
+sed -i.bak 's/canMoveCursor && updatedCalendar/updatedCalendar/' "${tree}/${CALDAV_REL}"
+out="$(run_verifier "${tree}")"; rc=$?
+assert_exit 1 $rc && assert_contains "${out}" "caldav.client.ts asks for deleted events again" && pass
+teardown_scratch
 
 summary
