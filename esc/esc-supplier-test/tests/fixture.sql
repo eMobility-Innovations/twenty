@@ -1,0 +1,31 @@
+CREATE SCHEMA core; CREATE SCHEMA workspace_a;
+CREATE TABLE core."webhook"(id serial); INSERT INTO core."webhook" DEFAULT VALUES;
+CREATE TABLE core."apiKey"(id serial); INSERT INTO core."apiKey" DEFAULT VALUES;
+CREATE TABLE core."connectedAccount"(id serial, "refreshToken" text DEFAULT 't'); INSERT INTO core."connectedAccount" DEFAULT VALUES;
+CREATE TABLE core."appToken"(id serial); INSERT INTO core."appToken" DEFAULT VALUES;
+CREATE TABLE core."postgresCredentials"(id serial); INSERT INTO core."postgresCredentials" DEFAULT VALUES;
+CREATE TABLE core."twoFactorAuthenticationMethod"(id serial); INSERT INTO core."twoFactorAuthenticationMethod" DEFAULT VALUES;
+CREATE TABLE core."workspaceSSOIdentityProvider"(id serial); INSERT INTO core."workspaceSSOIdentityProvider" DEFAULT VALUES;
+CREATE TABLE core."keyValuePair"(type text); INSERT INTO core."keyValuePair" VALUES ('CONFIG_VARIABLE'), ('USER_VARIABLE');
+CREATE TABLE core."applicationVariable"(value text); INSERT INTO core."applicationVariable" VALUES ('secret');
+CREATE TABLE core."applicationRegistrationVariable"("encryptedValue" text NOT NULL); INSERT INTO core."applicationRegistrationVariable" VALUES ('secret');
+CREATE TABLE core."applicationRegistration"("oAuthClientSecretHash" text); INSERT INTO core."applicationRegistration" VALUES ('hash');
+CREATE TABLE core."logicFunction"("cronTriggerSettings" jsonb, "databaseEventTriggerSettings" jsonb, "httpRouteTriggerSettings" jsonb);
+INSERT INTO core."logicFunction" VALUES ('{"pattern":"*/5 * * * *"}', '{}', '{}');
+CREATE TABLE core."workspace"("displayName" text, "inviteHash" text, "isPublicInviteLinkEnabled" bool, "isPasswordAuthEnabled" bool, "isPasswordAuthBypassEnabled" bool,
+  "isGoogleAuthEnabled" bool, "isMicrosoftAuthEnabled" bool, "customDomain" text);
+INSERT INTO core."workspace" VALUES ('ESC Supplier', 'hash', true, true, true, true, true, NULL);
+CREATE TABLE workspace_a."workflowAutomatedTrigger"(id serial); INSERT INTO workspace_a."workflowAutomatedTrigger" DEFAULT VALUES;
+CREATE TABLE workspace_a.company(name text); INSERT INTO workspace_a.company VALUES ('A supplier');
+CREATE TABLE workspace_a."workflowRun"(state jsonb); INSERT INTO workspace_a."workflowRun" VALUES ('{"sent":"Bearer abc"}');
+CREATE TABLE workspace_a."workflowVersion"(name text, steps jsonb, trigger jsonb);
+INSERT INTO workspace_a."workflowVersion" VALUES
+  ('with key', '[{"type":"HTTP_REQUEST","headers":{"Authorization":"abc"}}]', '{}'), ('plain', '[{"type":"CREATE_RECORD"}]', '{}');
+CREATE TABLE core."user"("passwordHash" text); INSERT INTO core."user" VALUES ('hash');
+CREATE TABLE workspace_a."messageChannelMessageAssociation"(id serial); INSERT INTO workspace_a."messageChannelMessageAssociation" DEFAULT VALUES;
+CREATE TABLE workspace_a."messageParticipant"(id serial); INSERT INTO workspace_a."messageParticipant" DEFAULT VALUES;
+CREATE TABLE workspace_a."message"(id serial); INSERT INTO workspace_a."message" DEFAULT VALUES;
+CREATE TABLE workspace_a."messageThread"(id serial); INSERT INTO workspace_a."messageThread" DEFAULT VALUES;
+CREATE TABLE workspace_a."calendarChannelEventAssociation"(id serial); INSERT INTO workspace_a."calendarChannelEventAssociation" DEFAULT VALUES;
+CREATE TABLE workspace_a."calendarEventParticipant"(id serial); INSERT INTO workspace_a."calendarEventParticipant" DEFAULT VALUES;
+CREATE TABLE workspace_a."calendarEvent"(id serial); INSERT INTO workspace_a."calendarEvent" DEFAULT VALUES;
