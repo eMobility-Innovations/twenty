@@ -410,6 +410,33 @@ On an upstream sync, re-copy the SMTP driver and SMTP client provider listed in
 
 ---
 
+## Category 6: pickers find a person by full name
+
+Added 2026-12-28. In a list filter on a person (Orders > Filter > Customer Person), typing a
+first AND last name said "No results" although the customer was on the same screen. A person's
+name is two fields, and upstream looks for the whole typed text inside each one, so no full name
+ever matched: on the day of the fix, 0 of 28,413 people with both names.
+
+### The patch (single file, one block)
+
+`packages/twenty-front/src/modules/object-record/select/hooks/useRecordsForSelect.ts` builds its
+search with `makeWordByWordSearchFilter` (`esc/new/.../esc-record-picker/`): every typed word has
+to be found, each in whichever name field holds it. One typed word searches as before.
+
+### Verification
+
+The `esc-tour` gate in `verify.sh` also runs the `esc-record-picker` suite. One of its tests
+renders the overlaid hook, so it fails when a fresh upstream copy replaces the patch.
+`scripts/verify-esc-features.sh` checks the same in the applied tree without dependencies.
+
+### Maintenance
+
+On an upstream sync, take the fresh upstream file and re-apply the one block. If upstream
+searches names word by word itself, delete this category. Delivery is the front-only image layer
+described in Category 3.
+
+---
+
 ## Licensing / legal (AGPLv3)
 
 - Twenty is **AGPLv3**. Modifying it and self-hosting is permitted; AGPL §13 only
@@ -448,7 +475,7 @@ Do **not** touch the separate `twenty-rc` (v1.17) stack on CT 175 — only `twen
 
 ## File index
 
-- `esc/overlay/` — patched upstream files (mirror upstream paths). Currently six files;
+- `esc/overlay/` — patched upstream files (mirror upstream paths). Currently seven files;
   `scripts/esc-modified-files.txt` is the flat list and must match this directory exactly.
 - `esc/esc-apply.sh` — overlay installer / re-apply-after-upgrade.
 - `scripts/verify-esc-features.sh` — post-apply verification.

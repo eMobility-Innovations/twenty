@@ -8,8 +8,8 @@
 # Regenerate and compare:
 #     find esc/overlay -type f | sed 's|^esc/overlay/||' | sort
 #
-# Six overlay files, listed below.
-# Why each one is patched: scripts/PATCH_MANIFEST.md, Categories 1-5.
+# Seven overlay files, listed below.
+# Why each one is patched: scripts/PATCH_MANIFEST.md, Categories 1-6.
 #
 # Code the fork ADDS at paths upstream has never had is NOT listed here — it is not an overlay
 # and there is nothing to reconcile on a sync. That is esc/new/ (the tour module) and the
@@ -30,3 +30,6 @@ packages/twenty-docker/twenty/Dockerfile
 # Category 5 — nodemailer 10 SMTP type compatibility
 packages/twenty-server/src/engine/core-modules/email/drivers/smtp.driver.ts
 packages/twenty-server/src/modules/messaging/message-import-manager/drivers/smtp/providers/smtp-client.provider.ts
+
+# Category 6 — pickers find a person by full name
+packages/twenty-front/src/modules/object-record/select/hooks/useRecordsForSelect.ts
