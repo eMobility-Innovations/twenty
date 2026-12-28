@@ -188,12 +188,14 @@ else
   esc_tour_restore() {
     git checkout -- packages/ 2>/dev/null || true
     git clean -fdq packages/twenty-front/src/modules/esc-tour packages/twenty-front/src/modules/esc-record-picker 2>/dev/null || true
+    git clean -fdq packages/twenty-server/src/modules/calendar/calendar-event-import-manager/drivers/caldav/lib/__tests__ 2>/dev/null || true
     rm -rf .esc-originals
   }
   trap esc_tour_restore EXIT
 
   ./esc/esc-apply.sh --no-verify >/dev/null
   (cd packages/twenty-front && npx jest esc-tour esc-record-picker --config=jest.config.mjs)
+  (cd packages/twenty-server && npx jest drivers/caldav --config=jest.config.mjs)
 
   esc_tour_restore
   trap - EXIT

@@ -33,3 +33,6 @@ packages/twenty-server/src/modules/messaging/message-import-manager/drivers/smtp
 
 # Category 6 — pickers find a person by full name
 packages/twenty-front/src/modules/object-record/select/hooks/useRecordsForSelect.ts
+
+# Category 7 — CalDAV: a deleted event does not lose the other changes
+packages/twenty-server/src/modules/calendar/calendar-event-import-manager/drivers/caldav/lib/caldav.client.ts

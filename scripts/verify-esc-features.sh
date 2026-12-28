@@ -331,6 +331,18 @@ else
 fi
 
 echo ""
+echo "7. CalDAV: a deleted event does not lose the other changes"
+
+CALDAV_CLIENT="${APP_DIR}/packages/twenty-server/src/modules/calendar/calendar-event-import-manager/drivers/caldav/lib/caldav.client.ts"
+if [ ! -f "${CALDAV_CLIENT}" ]; then
+    check_fail "caldav.client.ts not found at expected path (update esc/overlay/ and PATCH_MANIFEST.md if upstream moved it)"
+elif grep -Fq 'event.status !== 404 && event.status !== 410' "${CALDAV_CLIENT}" && grep -Fq 'eventsFetched && updatedCalendar?.syncToken' "${CALDAV_CLIENT}"; then
+    check_pass "caldav.client.ts leaves deleted events out and keeps the cursor after an error"
+else
+    check_fail "caldav.client.ts asks for deleted events again or moves the cursor after an error — changes of that sync are lost"
+fi
+
+echo ""
 echo -e "${BOLD}Summary:${NC} ${GREEN}${PASS} passed${NC}, ${RED}${FAIL} failed${NC}, ${YELLOW}${WARN} warnings${NC}"
 echo ""
 
