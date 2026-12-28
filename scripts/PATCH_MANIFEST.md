@@ -449,11 +449,23 @@ trunk 81231d6b17c7 with a small CalDAV server.
 
 ### The patch (single file, one method)
 
-`caldav.client.ts`, `getEvents`: entries with 404 or 410 are left out of the second
-request, and the cursor stays where it was when that request fails.
+`caldav.client.ts`, `getEvents` and the new `fetchCalendarObjects`, which replaces tsdav's
+`calendarMultiGet` because that one throws on the first bad entry:
 
-NOT changed: a deleted event stays in the CRM, as in upstream 2.0.0; a sync request that
-fails as a whole is still treated as "no changes".
+| The server's answer | Other events | Cursor |
+|---|---|---|
+| an event with 404 or 410 | come | moves |
+| an event with another 4xx | come, one warning | moves |
+| an event with 429 or 5xx | come, one warning | stays, the next round asks again |
+| the whole request fails | none | stays |
+
+NOT changed, all as in upstream 2.0.0:
+
+- a deleted event stays in the CRM;
+- when the FIRST request of a round (sync-collection) fails as a whole, the cursor still
+  moves on and the changes of that round are lost;
+- the new cursor is read after the events, so a change made on the server in between is
+  never asked for.
 
 ### Verification
 

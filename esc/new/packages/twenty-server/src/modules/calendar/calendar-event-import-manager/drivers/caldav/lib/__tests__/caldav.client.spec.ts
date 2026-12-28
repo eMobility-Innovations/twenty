@@ -22,11 +22,13 @@ const event = (uid: string, title: string) =>
   ].join('\r\n');
 
 // Enough of a CalDAV server for one calendar. `listed` is the answer to the
-// sync request: name and status. `stored` is what can really be fetched.
+// sync request: name and status. `stored` is what can really be fetched,
+// `refused` holds the events the server answers with an error.
 type State = {
   token: number;
   listed: [name: string, status: number][];
   stored: Map<string, string>;
+  refused: Map<string, number>;
   multiGetStatus: number;
 };
 
@@ -52,17 +54,24 @@ const answer = (state: State, url: string, body: string): string => {
   }
   if (body.includes('sync-collection')) {
     return state.listed
-      .map(([name, status]) => response(`${CALENDAR}${name}.ics`, status))
+      .map(([name, status]) =>
+        response(
+          name.includes(':') ? name : `${CALENDAR}${name && `${name}.ics`}`,
+          status,
+        ),
+      )
       .join('');
   }
   if (body.includes('calendar-multiget')) {
     return [...body.matchAll(/href>\s*([^<\s]+)\s*</g)]
       .map(([, href]) => {
-        const data = state.stored.get(href.split('/').pop() ?? '');
+        const name = href.split('/').pop() ?? '';
+        const data = state.stored.get(name);
+        const refused = state.refused.get(name);
 
-        return data
+        return data && !refused
           ? response(href, 200, `<c:calendar-data>${data}</c:calendar-data>`)
-          : response(href, 404);
+          : response(href, refused ?? 404);
       })
       .join('');
   }
@@ -104,6 +113,7 @@ describe('CalDAVClient.getEvents', () => {
         ['changed.ics', event('changed', 'Changed')],
         ['new.ics', event('new', 'New')],
       ]),
+      refused: new Map(),
       multiGetStatus: 207,
     };
 
@@ -167,20 +177,76 @@ describe('CalDAVClient.getEvents', () => {
     expect(Object.values(result.syncCursor.syncTokens)).toEqual(['token-2']);
   });
 
-  it('should keep the cursor and lose nothing when an event disappears between the two requests', async () => {
+  it('should return the other changes when an event disappears between the two requests', async () => {
     state.listed.push(['vanished', 200]);
 
-    const first = await sync();
+    const result = await sync();
 
-    expect(first.events).toEqual([]);
-    expect(first.syncCursor).toEqual(cursor);
+    expect(titles(result)).toEqual(['Changed', 'New']);
+    expect(Object.values(result.syncCursor.syncTokens)).toEqual(['token-2']);
+  });
 
-    state.listed[2] = ['vanished', 404];
+  it('should return the other changes and go on when the server refuses one event', async () => {
+    state.listed.push(['secret', 200]);
+    state.refused.set('secret.ics', 403);
 
-    const second = await sync();
+    const result = await sync();
 
-    expect(titles(second)).toEqual(['Changed', 'New']);
-    expect(Object.values(second.syncCursor.syncTokens)).toEqual(['token-2']);
+    expect(titles(result)).toEqual(['Changed', 'New']);
+    expect(Object.values(result.syncCursor.syncTokens)).toEqual(['token-2']);
+  });
+
+  it('should bring in a calendar for the first time although one event is refused', async () => {
+    cursor = { syncTokens: {} };
+    state.listed.push(['secret', 200]);
+    state.refused.set('secret.ics', 403);
+
+    const result = await sync();
+
+    expect(titles(result)).toEqual(['Changed', 'New']);
+    expect(Object.values(result.syncCursor.syncTokens)).toEqual(['token-2']);
+  });
+
+  it.each([429, 503])(
+    'should ask again for an event the server cannot send now (%i)',
+    async (status) => {
+      const before = cursor;
+
+      state.listed.push(['late', 200]);
+      state.stored.set('late.ics', event('late', 'Late'));
+      state.refused.set('late.ics', status);
+
+      const first = await sync();
+
+      expect(titles(first)).toEqual(['Changed', 'New']);
+      expect(first.syncCursor).toEqual(before);
+
+      cursor = first.syncCursor;
+      state.refused.clear();
+
+      const second = await sync();
+
+      expect(titles(second)).toEqual(['Changed', 'Late', 'New']);
+      expect(Object.values(second.syncCursor.syncTokens)).toEqual(['token-2']);
+    },
+  );
+
+  it('should not take the address of the calendar for an event', async () => {
+    state.listed.push(['', 200]);
+
+    const result = await sync();
+
+    expect(titles(result)).toEqual(['Changed', 'New']);
+    expect(Object.values(result.syncCursor.syncTokens)).toEqual(['token-2']);
+  });
+
+  it('should return the other changes when the server lists an address nobody can read', async () => {
+    state.listed.push(['http://[', 200]);
+
+    const result = await sync();
+
+    expect(titles(result)).toEqual(['Changed', 'New']);
+    expect(Object.values(result.syncCursor.syncTokens)).toEqual(['token-2']);
   });
 
   it('should keep the cursor when the server fails to send the events', async () => {

@@ -324,7 +324,7 @@ teardown_scratch
 begin "a caldav.client.ts that moves the cursor after an error fails the CalDAV check"
 setup_scratch
 tree="$(make_applied_tree)"
-sed -i.bak 's/eventsFetched && updatedCalendar/updatedCalendar/' "${tree}/${CALDAV_REL}"
+sed -i.bak 's/canMoveCursor && updatedCalendar/updatedCalendar/' "${tree}/${CALDAV_REL}"
 out="$(run_verifier "${tree}")"; rc=$?
 assert_exit 1 $rc && assert_contains "${out}" "caldav.client.ts asks for deleted events again" && pass
 teardown_scratch

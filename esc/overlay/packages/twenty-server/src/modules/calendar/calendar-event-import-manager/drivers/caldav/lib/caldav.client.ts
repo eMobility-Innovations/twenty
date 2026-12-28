@@ -2,14 +2,17 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import * as ical from 'node-ical';
 import {
-  calendarMultiGet,
   createAccount,
   type DAVAccount,
   type DAVCalendar,
+  DAVNamespace,
   DAVNamespaceShort,
   type DAVObject,
+  davRequest,
+  type DAVResponse,
   fetchCalendars,
   getBasicAuthHeaders,
+  getDAVAttribute,
   syncCollection,
 } from 'tsdav';
 
@@ -364,27 +367,26 @@ export class CalDAVClient {
 
         const allEvents: FetchedCalendarEvent[] = [];
 
-        // ESC OVERLAY PATCH: a deleted event is listed with 404 or 410. Asking for
-        // it again makes calendarMultiGet throw, and every change of the round is lost.
+        // ESC OVERLAY PATCH: a deleted event is listed with 404 or 410, there is
+        // nothing to ask for. The calendar's own address is not an event.
         const objectUrls = syncResult
           .filter((event) => event.status !== 404 && event.status !== 410)
           .map((event) => event.href)
-          .filter((href): href is string => !!href && this.isValidFormat(href));
+          .filter(
+            (href): href is string =>
+              !!href &&
+              this.isValidFormat(href) &&
+              !this.isSameResource(href, calendar.url),
+          );
 
-        let eventsFetched = true;
+        let canMoveCursor = true;
 
         if (objectUrls.length > 0) {
           try {
-            const calendarObjects = await calendarMultiGet({
-              url: calendar.url,
-              props: {
-                [`${DAVNamespaceShort.DAV}:getetag`]: {},
-                [`${DAVNamespaceShort.CALDAV}:calendar-data`]: {},
-              },
-              objectUrls: objectUrls,
-              depth: '1',
-              headers: this.headers,
-            });
+            const { calendarObjects, isComplete } =
+              await this.fetchCalendarObjects(calendar.url, objectUrls);
+
+            canMoveCursor = isComplete;
 
             for (const calendarObject of calendarObjects) {
               if (calendarObject.props?.calendarData) {
@@ -419,7 +421,7 @@ export class CalDAVClient {
             }
           } catch (fetchError) {
             // ESC OVERLAY PATCH: keep the old cursor, so the next round asks again.
-            eventsFetched = false;
+            canMoveCursor = false;
             this.logger.error(
               `Error in ${CalDavGetEventsService.name} - getEvents`,
               fetchError,
@@ -439,7 +441,7 @@ export class CalDAVClient {
             (cal) => cal.url === calendar.url,
           );
 
-          if (eventsFetched && updatedCalendar?.syncToken) {
+          if (canMoveCursor && updatedCalendar?.syncToken) {
             newSyncToken = updatedCalendar.syncToken.toString();
           }
         } catch (syncTokenError) {
@@ -478,6 +480,76 @@ export class CalDAVClient {
     return {
       events: allEvents,
       syncCursor: { syncTokens },
+    };
+  }
+
+  private isSameResource(href: string, url: string): boolean {
+    const path = (value: string) =>
+      new URL(value, url).pathname.replace(/\/+$/, '');
+
+    return URL.canParse(href, url) && path(href) === path(url);
+  }
+
+  /**
+   * ESC OVERLAY PATCH, in place of tsdav's calendarMultiGet: that one throws on the
+   * first event with an error, and the good events of the answer are lost with it.
+   * Throws only when the request failed as a whole. `isComplete` is false when an
+   * event is missing that the server may send later.
+   */
+  private async fetchCalendarObjects(
+    calendarUrl: string,
+    objectUrls: string[],
+  ): Promise<{ calendarObjects: DAVResponse[]; isComplete: boolean }> {
+    const responses = await davRequest({
+      url: calendarUrl,
+      init: {
+        method: 'REPORT',
+        namespace: DAVNamespaceShort.CALDAV,
+        headers: { depth: '1', ...this.headers },
+        body: {
+          'calendar-multiget': {
+            _attributes: getDAVAttribute([
+              DAVNamespace.DAV,
+              DAVNamespace.CALDAV,
+            ]),
+            [`${DAVNamespaceShort.DAV}:prop`]: {
+              [`${DAVNamespaceShort.DAV}:getetag`]: {},
+              [`${DAVNamespaceShort.CALDAV}:calendar-data`]: {},
+            },
+            [`${DAVNamespaceShort.DAV}:href`]: objectUrls,
+          },
+        },
+      },
+    });
+
+    // tsdav hands back the plain text when the answer was no list of events.
+    const failedRequest = responses.find(
+      ({ href, status, raw }) =>
+        typeof raw === 'string' ||
+        (status >= 400 && (!href || this.isSameResource(href, calendarUrl))),
+    );
+
+    if (failedRequest) {
+      throw new Error(
+        `calendar-multiget failed: ${failedRequest.status} ${failedRequest.statusText}`,
+      );
+    }
+
+    const refused = responses.filter(
+      ({ status }) => status >= 400 && status !== 404 && status !== 410,
+    );
+
+    for (const { href, status } of refused) {
+      this.logger.warn(
+        `Skipping calendar event ${href?.split('/').pop()}: the server answered ${status}`,
+      );
+    }
+
+    return {
+      calendarObjects: responses.filter(({ status }) => status < 400),
+      isComplete: !refused.some(
+        ({ status }) => status === 429 || status >= 500,
+      ),
     };
   }
 
