@@ -10,8 +10,9 @@ Three walls, each enough alone:
    in and `auth.fiszu.com:443` out, chosen by NAME: the edge serves the real CRM on the same address.
 2. **Settings.** Mail is written to the log (`EMAIL_DRIVER: logger`), timed jobs are not registered,
    settings stored in the database are not read (`IS_CONFIG_VARIABLES_IN_DB_ENABLED`).
-3. **Data.** `scrub.sql` removes keys, tokens, mail accounts, webhooks, triggers, password hashes and the sign-in entry from the copy
-   before the first start, and colleagues' mail and calendars. A secret-like column it does not know stops it.
+3. **Data.** `scrub.sql` removes keys, tokens, sessions, signing keys, mail accounts, webhooks, triggers, password hashes and the
+   sign-in entry from the copy before the first start, and colleagues' mail, calendars and assistant chats. It is written for
+   Twenty 2.60.3; a secret-like table or column it does not know stops it.
 
 A workflow whose steps name a key loses its steps; old workflow runs are removed.
 
