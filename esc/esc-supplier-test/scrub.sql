@@ -73,6 +73,10 @@ BEGIN
       GET DIAGNOSTICS gone = ROW_COUNT;
       RAISE NOTICE '%: % rows removed', name, gone;
     END LOOP;
+    -- The history of a supplier keeps the subject of a linked mail or meeting ('message.linked', 'calendarEvent.linked').
+    EXECUTE format($q$DELETE FROM %I."timelineActivity" WHERE name ~* 'message|calendarEvent'$q$, place.s);
+    GET DIAGNOSTICS gone = ROW_COUNT;
+    RAISE NOTICE 'timelineActivity: % rows on mail or meetings removed', gone;
     -- A key can stand in the text of a step (the headers of a web request): such a version loses its steps.
     EXECUTE format($q$UPDATE %I."workflowVersion" SET steps = '[]', trigger = NULL
       WHERE concat(steps::text, trigger::text) ~* 'authorization|bearer|api.?key|token|secret|password'$q$, place.s);

@@ -25,6 +25,8 @@ out=$(sql -v this_is_the_test_copy=yes -1 -f scrub.sql)
 [ "$(sql -c 'select count(*) from core."keyValuePair"')" = 1 ] || fail "only stored settings may go from keyValuePair"
 [ "$(sql -c 'select name from workspace_a.company')" = "A supplier" ] || fail "the supplier is gone"
 [ "$(sql -c 'select count(*) from workspace_a.message')" = 0 ] || fail "a colleague's mail is left"
+[ "$(sql -c "select string_agg(name, ',') from workspace_a.\"timelineActivity\"")" = company.updated ] ||
+  fail "the history keeps a mail's subject, or lost a supplier's change"
 [ "$(sql -c 'select count(*) from workspace_a."workflowRun"')" = 0 ] || fail "an old workflow run is left"
 [ "$(sql -c "select string_agg(name, ',') from workspace_a.\"workflowVersion\" where steps <> '[]'")" = plain ] ||
   fail "the wrong workflow lost its steps"

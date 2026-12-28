@@ -17,6 +17,8 @@ CREATE TABLE core."workspace"("displayName" text, "inviteHash" text, "isPublicIn
 INSERT INTO core."workspace" VALUES ('ESC Supplier', 'hash', true, true, true, true, true, NULL);
 CREATE TABLE workspace_a."workflowAutomatedTrigger"(id serial); INSERT INTO workspace_a."workflowAutomatedTrigger" DEFAULT VALUES;
 CREATE TABLE workspace_a.company(name text); INSERT INTO workspace_a.company VALUES ('A supplier');
+CREATE TABLE workspace_a."timelineActivity"(name text, "linkedRecordCachedName" text);
+INSERT INTO workspace_a."timelineActivity" VALUES ('message.linked', 'subject of a mail'), ('calendarEvent.linked', 'a meeting'), ('company.updated', '');
 CREATE TABLE workspace_a."workflowRun"(state jsonb); INSERT INTO workspace_a."workflowRun" VALUES ('{"sent":"Bearer abc"}');
 CREATE TABLE workspace_a."workflowVersion"(name text, steps jsonb, trigger jsonb);
 INSERT INTO workspace_a."workflowVersion" VALUES
