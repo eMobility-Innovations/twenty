@@ -79,6 +79,8 @@ whole, so it no longer flags a change in them; upstream has since removed or rew
 so a sync has to choose there. Two of them check signed webhooks and want `rawBody` in the function's
 event, which upstream's server has since 2.2.0 and ours (2.0.0) has not: here stripe-synchronizer
 refuses every webhook, and fireflies accepts only those whose sender writes compact JSON.
+The desktop demo `packages/twenty-companion` differs in its manifest and in `src/main.js`, because
+electron 42 shows notifications of signed apps only on macOS.
 A raised seed lockfile reaches only newly written files: workspaces that exist
 keep the copy in their file storage.
 
