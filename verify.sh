@@ -164,10 +164,12 @@ if [ ! -d node_modules ] && esc_tour_pick_runner_image; then
   ${ESC_TOUR_DOCKER} run --rm \
     -v "$(pwd)/jest.preset.js:/app/jest.preset.js:ro" \
     -v "$(pwd)/esc/new/packages/twenty-front/src/modules/esc-tour:/app/packages/twenty-front/src/modules/esc-tour:ro" \
+    -v "$(pwd)/esc/new/packages/twenty-front/src/modules/esc-record-picker:/app/packages/twenty-front/src/modules/esc-record-picker:ro" \
+    -v "$(pwd)/esc/overlay/packages/twenty-front/src/modules/object-record/select/hooks/useRecordsForSelect.ts:/app/packages/twenty-front/src/modules/object-record/select/hooks/useRecordsForSelect.ts:ro" \
     -v "$(pwd)/esc/overlay/packages/twenty-front/src/modules/navigation/components/NavigationDrawerOtherSection.tsx:/app/packages/twenty-front/src/modules/navigation/components/NavigationDrawerOtherSection.tsx:ro" \
     -w /app/packages/twenty-front \
     "${ESC_TOUR_RUNNER_IMAGE}" \
-    npx jest esc-tour --config=jest.config.mjs
+    npx jest esc-tour esc-record-picker --config=jest.config.mjs
   echo "esc-tour: the tour suite passed inside ${ESC_TOUR_RUNNER_IMAGE}."
 elif [ ! -d node_modules ]; then
   echo "esc-tour: SKIPPED — node_modules is absent in this checkout AND no esc-front-build" >&2
@@ -185,13 +187,13 @@ elif [ -n "$(git status --porcelain -- packages/ 2>/dev/null)" ]; then
 else
   esc_tour_restore() {
     git checkout -- packages/ 2>/dev/null || true
-    git clean -fdq packages/twenty-front/src/modules/esc-tour 2>/dev/null || true
+    git clean -fdq packages/twenty-front/src/modules/esc-tour packages/twenty-front/src/modules/esc-record-picker 2>/dev/null || true
     rm -rf .esc-originals
   }
   trap esc_tour_restore EXIT
 
   ./esc/esc-apply.sh --no-verify >/dev/null
-  (cd packages/twenty-front && npx jest esc-tour --config=jest.config.mjs)
+  (cd packages/twenty-front && npx jest esc-tour esc-record-picker --config=jest.config.mjs)
 
   esc_tour_restore
   trap - EXIT

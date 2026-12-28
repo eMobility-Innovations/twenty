@@ -24,6 +24,8 @@ PATCH_CJS="${APP_DIR}/esc/deploy/patch-enterprise.cjs"
 NAV_OTHER_SECTION="${APP_DIR}/packages/twenty-front/src/modules/navigation/components/NavigationDrawerOtherSection.tsx"
 TOUR_LAUNCHER="${APP_DIR}/packages/twenty-front/src/modules/esc-tour/components/EscTourNavigationDrawerItem.tsx"
 TOUR_STEPS="${APP_DIR}/packages/twenty-front/src/modules/esc-tour/constants/escTourSteps.ts"
+RECORDS_FOR_SELECT="${APP_DIR}/packages/twenty-front/src/modules/object-record/select/hooks/useRecordsForSelect.ts"
+WORD_SEARCH="${APP_DIR}/packages/twenty-front/src/modules/esc-record-picker/utils/makeWordByWordSearchFilter.ts"
 TWENTY_DOCKERFILE="${APP_DIR}/packages/twenty-docker/twenty/Dockerfile"
 
 echo -e "${BOLD}"
@@ -314,6 +316,19 @@ for SMTP_FILE in \
         check_fail "${SMTP_NAME} is missing nodemailer/lib/smtp-transport — nodemailer 10 compatibility NOT verified"
     fi
 done
+
+echo ""
+echo "6. Pickers find a person by full name"
+
+if [ ! -f "${RECORDS_FOR_SELECT}" ]; then
+    check_fail "useRecordsForSelect.ts not found at expected path (upstream may have moved it — update esc/overlay/ and PATCH_MANIFEST.md)"
+elif [ ! -f "${WORD_SEARCH}" ]; then
+    check_fail "makeWordByWordSearchFilter.ts missing from the applied tree — esc/new/ was not copied"
+elif grep -q 'makeWordByWordSearchFilter(' "${RECORDS_FOR_SELECT}"; then
+    check_pass "pickers search word by word"
+else
+    check_fail "useRecordsForSelect.ts does not search word by word — a full name finds nobody"
+fi
 
 echo ""
 echo -e "${BOLD}Summary:${NC} ${GREEN}${PASS} passed${NC}, ${RED}${FAIL} failed${NC}, ${YELLOW}${WARN} warnings${NC}"
