@@ -1,7 +1,6 @@
 import styled from '@emotion/styled';
 import { useEffect, useState } from 'react';
-import { OAuthApplicationVariables } from 'src/logic-functions/get-oauth-application-variables';
-import { VERIFY_PAGE_PATH } from 'src/logic-functions/get-verify-page';
+import { type OAuthConnection } from 'src/logic-functions/get-oauth-application-variables';
 import { defineFrontComponent } from 'twenty-sdk/define';
 
 const StyledContainer = styled.div`
@@ -127,32 +126,29 @@ const StyledIcon = styled.img`
 
 const APOLLO_ICON_URL = 'https://twenty-icons.com/apollo.io';
 
-const fetchOAuthApplicationVariables = async (): Promise<OAuthApplicationVariables> => {
-  const backEndUrl = `${process.env.TWENTY_API_URL}/s/oauth/application-variables`;
-  const response = await fetch(backEndUrl, {
-    method: 'GET',
-  });
-  const data = await response.json();
+const fetchOAuthConnection = async (): Promise<OAuthConnection> => {
+  const token =
+    process.env.TWENTY_APP_ACCESS_TOKEN ?? process.env.TWENTY_API_KEY;
+  const response = await fetch(
+    `${process.env.TWENTY_API_URL}/s/oauth/application-variables`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
 
-  return data;
-};
+  if (!response.ok) {
+    throw new Error(`Failed to read the Apollo connection: ${response.status}`);
+  }
 
-const buildOAuthUrl = (oauthApplicationVariables: OAuthApplicationVariables): string => {
-  const { apolloOAuthUrl, apolloClientId, apolloRegisteredUrl } = oauthApplicationVariables;
-  const redirectUri = `${apolloRegisteredUrl}auth/oauth-propagator/callback`;
-  const state = encodeURIComponent(`${process.env.TWENTY_API_URL}/s${VERIFY_PAGE_PATH}`);
-  return `${apolloOAuthUrl}?client_id=${apolloClientId}&redirect_uri=${redirectUri}&state=${state}&response_type=code`;
+  return response.json();
 };
 
 const ApolloOAuthCta = () => {
-  const [oauthApplicationVariables, setOAuthApplicationVariables] =
-    useState<OAuthApplicationVariables | null>(null);
+  const [connection, setConnection] = useState<OAuthConnection | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    fetchOAuthApplicationVariables()
-      .then(setOAuthApplicationVariables)
+    fetchOAuthConnection()
+      .then(setConnection)
       .catch(setError)
       .finally(() => setIsLoading(false));
   }, []);
@@ -175,12 +171,11 @@ const ApolloOAuthCta = () => {
     );
   }
 
-  if (error || !oauthApplicationVariables) {
+  if (error || !connection) {
     return null;
   }
 
-  const isConnected = Boolean(oauthApplicationVariables.apolloAccessToken);
-  const oauthUrl = buildOAuthUrl(oauthApplicationVariables);
+  const { isConnected, authorizationUrl } = connection;
 
   return (
     <StyledContainer>
@@ -203,7 +198,7 @@ const ApolloOAuthCta = () => {
             ✓ Connected
           </StyledConnectedStatus>
         ) : (
-          <StyledLink href={oauthUrl} rel="noopener noreferrer">
+          <StyledLink href={authorizationUrl ?? undefined} rel="noopener noreferrer">
             Connect
           </StyledLink>
         )}

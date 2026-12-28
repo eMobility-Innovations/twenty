@@ -1,10 +1,9 @@
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { defineFrontComponent } from 'twenty-sdk/define';
 import { Command, enqueueSnackbar, updateProgress } from 'twenty-sdk/front-component';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'src/utils/is-defined';
 
 import {
-  SYNC_RESEND_DATA_COMMAND_UNIVERSAL_IDENTIFIER,
   SYNC_RESEND_DATA_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
   SYNC_RESEND_DATA_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
 } from 'src/modules/resend/constants/universal-identifiers';
@@ -79,11 +78,4 @@ export default defineFrontComponent({
   description: 'Triggers a manual sync of all Resend data',
   isHeadless: true,
   component: SyncResendData,
-  command: {
-    universalIdentifier: SYNC_RESEND_DATA_COMMAND_UNIVERSAL_IDENTIFIER,
-    label: 'Sync Resend data',
-    icon: 'IconRefresh',
-    isPinned: false,
-    availabilityType: 'GLOBAL',
-  },
 });

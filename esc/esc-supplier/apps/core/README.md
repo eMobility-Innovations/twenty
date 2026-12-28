@@ -42,7 +42,7 @@ these pins in the same PR series and re-run `plan`.
 
 ## Working on it
 
-Node 24.5+ or 26.5.1+, Yarn 4 (`npx corepack yarn …` where Corepack is not installed).
+Node 24.5+ or 26.15.1+, Yarn 4 (`npx corepack yarn …` where Corepack is not installed).
 
     yarn install
     yarn typecheck && yarn test && yarn twenty app build   # what ./verify.sh runs (check-apps.sh)

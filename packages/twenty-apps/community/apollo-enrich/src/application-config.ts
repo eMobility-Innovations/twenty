@@ -11,13 +11,11 @@ export default defineApplication({
     APOLLO_CLIENT_ID: {
       universalIdentifier: '5852219e-7757-463e-9e7c-80980203794c',
       isSecret: true,
-      value: '',
       description: 'Apollo Client ID',
     },
     APOLLO_CLIENT_SECRET: {
       universalIdentifier: 'a032349d-9458-4381-8505-82547276434a',
       isSecret: true,
-      value: '',
       description: 'Apollo Client Secret',
     },
     APOLLO_OAUTH_URL: {
@@ -27,7 +25,7 @@ export default defineApplication({
       description: 'Apollo OAuth URL',
     },
     APOLLO_REDIRECT_URI: {
-      universalIdentifier: 'c8d9e0f1-2a3b-4c5d-6e7f-8a9b0c1d2e3f',
+      universalIdentifier: 'bfdad8ef-f235-4ffe-935d-b5c17a7af102',
       isSecret: false,
       value: '',
       description: 'Apollo OAuth redirect URI',
@@ -41,13 +39,11 @@ export default defineApplication({
     APOLLO_ACCESS_TOKEN: {
       universalIdentifier: '672a6fce-5565-43bc-9a3b-7f2c33620771',
       isSecret: true,
-      value: '',
       description: 'Apollo access token',
     },
     APOLLO_REFRESH_TOKEN: {
       universalIdentifier: '672a6fce-5565-43bc-9a3b-7f2c33620772',
       isSecret: true,
-      value: '',
       description: 'Apollo refresh token',
     },
   },

@@ -1,4 +1,4 @@
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'src/utils/is-defined';
 
 import { withRateLimitRetry } from 'src/modules/resend/shared/utils/with-rate-limit-retry';
 

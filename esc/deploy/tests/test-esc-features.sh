@@ -13,6 +13,8 @@ SCRIPT="${REPO_DIR}/scripts/verify-esc-features.sh"
 PLAN_REL=packages/twenty-server/src/engine/core-modules/enterprise/services/enterprise-plan.service.ts
 IP_REL=packages/twenty-server/src/engine/core-modules/secure-http-client/utils/is-private-ip.util.ts
 DOCKERFILE_REL=packages/twenty-docker/twenty/Dockerfile
+PICKER_REL=packages/twenty-front/src/modules/object-record/select/hooks/useRecordsForSelect.ts
+WORD_SEARCH_REL=packages/twenty-front/src/modules/esc-record-picker
 NAV_REL=packages/twenty-front/src/modules/navigation/components/NavigationDrawerOtherSection.tsx
 TOUR_REL=packages/twenty-front/src/modules/esc-tour
 SMTP_CLIENT_REL=packages/twenty-server/src/modules/messaging/message-import-manager/drivers/smtp/providers/smtp-client.provider.ts
@@ -43,6 +45,10 @@ make_applied_tree() {
   # with what they are testing — which is exactly what happened when Category 3 landed.
   cp "${REPO_DIR}/esc/overlay/${NAV_REL}" "${root}/${NAV_REL}"
   cp -R "${REPO_DIR}/esc/new/${TOUR_REL}" "${root}/$(dirname "${TOUR_REL}")/"
+
+  mkdir -p "${root}/$(dirname "${PICKER_REL}")"
+  cp "${REPO_DIR}/esc/overlay/${PICKER_REL}" "${root}/${PICKER_REL}"
+  cp -R "${REPO_DIR}/esc/new/${WORD_SEARCH_REL}" "${root}/$(dirname "${WORD_SEARCH_REL}")/"
 
   for smtp_rel in "${SMTP_DRIVER_REL}" "${SMTP_CLIENT_REL}"; do
     mkdir -p "${root}/$(dirname "${smtp_rel}")"
@@ -245,6 +251,15 @@ open(p, 'w').write(re.sub(r'\s*<EscTourNavigationDrawerItem\s*/>', '', s))
 PY2
 out="$(run_verifier "${tree}")"; rc=$?
 assert_exit 1 $rc && assert_contains "${out}" "never rendered" && pass
+teardown_scratch
+
+# A fresh upstream copy over the overlay: it compiles, and a full name finds nobody again.
+begin "a person picker without the word by word search fails"
+setup_scratch
+tree="$(make_applied_tree)"
+sed -i.bak 's/makeWordByWordSearchFilter(/makeOrFilterVariables(/' "${tree}/${PICKER_REL}"
+out="$(run_verifier "${tree}")"; rc=$?
+assert_exit 1 $rc && assert_contains "${out}" "a full name finds nobody" && pass
 teardown_scratch
 
 # The overlay applied but esc/new/ not copied: the import points at nothing.

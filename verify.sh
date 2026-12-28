@@ -164,10 +164,12 @@ if [ ! -d node_modules ] && esc_tour_pick_runner_image; then
   ${ESC_TOUR_DOCKER} run --rm \
     -v "$(pwd)/jest.preset.js:/app/jest.preset.js:ro" \
     -v "$(pwd)/esc/new/packages/twenty-front/src/modules/esc-tour:/app/packages/twenty-front/src/modules/esc-tour:ro" \
+    -v "$(pwd)/esc/new/packages/twenty-front/src/modules/esc-record-picker:/app/packages/twenty-front/src/modules/esc-record-picker:ro" \
+    -v "$(pwd)/esc/overlay/packages/twenty-front/src/modules/object-record/select/hooks/useRecordsForSelect.ts:/app/packages/twenty-front/src/modules/object-record/select/hooks/useRecordsForSelect.ts:ro" \
     -v "$(pwd)/esc/overlay/packages/twenty-front/src/modules/navigation/components/NavigationDrawerOtherSection.tsx:/app/packages/twenty-front/src/modules/navigation/components/NavigationDrawerOtherSection.tsx:ro" \
     -w /app/packages/twenty-front \
     "${ESC_TOUR_RUNNER_IMAGE}" \
-    npx jest esc-tour --config=jest.config.mjs
+    npx jest esc-tour esc-record-picker --config=jest.config.mjs
   echo "esc-tour: the tour suite passed inside ${ESC_TOUR_RUNNER_IMAGE}."
 elif [ ! -d node_modules ]; then
   echo "esc-tour: SKIPPED — node_modules is absent in this checkout AND no esc-front-build" >&2
@@ -185,13 +187,13 @@ elif [ -n "$(git status --porcelain -- packages/ 2>/dev/null)" ]; then
 else
   esc_tour_restore() {
     git checkout -- packages/ 2>/dev/null || true
-    git clean -fdq packages/twenty-front/src/modules/esc-tour 2>/dev/null || true
+    git clean -fdq packages/twenty-front/src/modules/esc-tour packages/twenty-front/src/modules/esc-record-picker 2>/dev/null || true
     rm -rf .esc-originals
   }
   trap esc_tour_restore EXIT
 
   ./esc/esc-apply.sh --no-verify >/dev/null
-  (cd packages/twenty-front && npx jest esc-tour --config=jest.config.mjs)
+  (cd packages/twenty-front && npx jest esc-tour esc-record-picker --config=jest.config.mjs)
 
   esc_tour_restore
   trap - EXIT
@@ -275,18 +277,22 @@ for manifest in (server / "package.json", seed / "package.json"):
     nodemailer = re.fullmatch(rf">={stable_version} <11\.0\.0", dependencies.get("nodemailer", ""))
     if not nodemailer or not floors["nodemailer"] <= tuple(map(int, nodemailer.groups())) < (11, 0, 0):
         fail(f"{manifest} dependencies.nodemailer must keep >=10.2.1 <11.0.0 or a higher 10.x floor")
-check_lock(seed / "yarn.lock", {**{name: floors[name] for name in ("nodemailer", "tar")}, "cross-spawn": (7, 1, 1)}, {})
+check_lock(seed / "yarn.lock", {**{name: floors[name] for name in ("nodemailer", "tar")}, "cross-spawn": (7, 1, 1), "sharp": (0, 35, 5)}, {})
 common_layer = server / "src/engine/core-modules/logic-function/logic-function-drivers/constants/common-layer-dependencies"
 check_lock(common_layer / "yarn.lock", {"cross-spawn": (7, 1, 1)}, {})
 # Upstream's sample apps: never deployed here, but their lockfiles are scanned. Only the lockfiles
 # are ours to raise (operator, 2026-12-26: "Update them in our copy"); after an upstream sync that
 # brings an old one back, this refuses until it is raised again.
 apps = Path("packages/twenty-apps")
-for app in ("community/apollo-enrich", "internal/call-recording"):
-    check_lock(apps / app / "yarn.lock", {"vite": (7, 3, 8), "cross-spawn": (7, 1, 1)}, {})
-for app in ("community/last-email-interaction", "examples/hello-world", "examples/postcard",
-            "internal/self-hosting", "internal/twenty-for-twenty"):
-    check_lock(apps / app / "yarn.lock", {"vite": (7, 3, 8)}, {})
+# twenty-sdk 2.10.1 no longer brings vite and cross-spawn, so they may be absent; an old one that
+# comes back is refused.
+sdk_floors = {"axios": (1, 21, 0), "form-data": (4, 0, 6), "cross-spawn": (7, 1, 1), "vite": (7, 3, 8),
+              "tar": (8, 0, 2), "undici": (6, 29, 1), "tinypool": (2, 1, 2)}
+check_lock(apps / "internal/call-recording/yarn.lock", {**sdk_floors, "zod": (4, 6, 6)}, {},
+           {"cross-spawn", "vite", "tar", "undici", "tinypool"})
+for app in ("community/apollo-enrich", "community/last-email-interaction", "examples/hello-world",
+            "examples/postcard", "internal/self-hosting", "internal/twenty-for-twenty"):
+    check_lock(apps / app / "yarn.lock", sdk_floors, {}, {"cross-spawn", "tinypool"})
 # rollup-engine has no cross-spawn any more: node-gyp 13.2 dropped it together with tar 7.
 check_lock(apps / "community/rollup-engine/yarn.lock", {"tar": (8, 0, 2), "cross-spawn": (7, 1, 1)}, {}, {"cross-spawn"})
 for app in ("community/ai-meeting-transcript", "community/meeting-transcript", "community/webmetic"):
