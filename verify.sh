@@ -212,6 +212,16 @@ echo "gate: the supplier hub app must stay pinned, identified and buildable"
 bash esc/esc-supplier/tests/check-apps.test.sh
 bash esc/esc-supplier/check-apps.sh
 
+echo "gate: the zapier app and the client generator, both ours to change"
+if [ -d node_modules ]; then
+  npx nx typecheck twenty-zapier
+  (cd packages/twenty-zapier && NODE_ENV=test npx jest src/utils)
+  (cd packages/twenty-client-sdk && npx vitest run)
+else
+  echo "zapier-and-generator: SKIPPED — node_modules is absent in this checkout. THIS RUN DID" >&2
+  echo "zapier-and-generator:   NOT CHECK THEM. Run ./verify.sh on a clone after yarn install." >&2
+fi
+
 echo "gate: security dependency floors must hold"
 python3 - <<'PYTHON'
 import json
@@ -238,8 +248,8 @@ if not nodemailer or not floors["nodemailer"] <= tuple(map(int, nodemailer.group
     fail("package.json resolutions.nodemailer must keep >=10.2.1 <11.0.0 or a higher 10.x floor")
 for parent in ("@mapbox/node-pre-gyp", "cacache", "node-gyp"):
     key = f"{parent}/tar"
-    if resolutions.get(key) != "^7.5.23":
-        fail(f"package.json resolutions.{key} must be ^7.5.23")
+    if resolutions.get(key) != "^8.0.2":
+        fail(f"package.json resolutions.{key} must be ^8.0.2")
 
 # Each Yarn lock has quoted, top-level npm descriptor lists and indented fields.
 # Exempt only the existing legacy selectors, independently of their resolved versions.
@@ -564,7 +574,23 @@ unexpected="$({
 # Added 2026-12-27: single upstream source files with one line of ours, listed in
 # docs/UPSTREAM-DIVERGENCE.md ("Lines a raised package needs"). The type check covers them.
 unexpected="$(printf '%s\n' "$unexpected" | grep -vxF \
-  -e 'packages/twenty-server/src/utils/image.ts' || true)"
+  -e 'packages/twenty-server/src/utils/image.ts' \
+  -e '.yarn/patches/@mapbox-node-pre-gyp-npm-2.0.3-tar-8.patch' \
+  -e 'packages/twenty-sdk/package.json' \
+  -e 'packages/create-twenty-app/package.json' \
+  -e 'packages/twenty-zapier/package.json' \
+  -e 'packages/twenty-zapier/project.json' \
+  -e 'packages/twenty-zapier/src/creates/crud_record.ts' \
+  -e 'packages/twenty-zapier/src/utils/getBundleForTest.ts' \
+  -e 'packages/twenty-zapier/src/utils/triggers/triggers.utils.ts' \
+  -e 'packages/twenty-client-sdk/.prettierignore' \
+  -e 'packages/twenty-client-sdk/package.json' \
+  -e 'packages/twenty-client-sdk/tsconfig.lib.json' \
+  -e 'packages/twenty-client-sdk/vite.config.ts' \
+  -e 'packages/twenty-client-sdk/src/generate/runtime-templates.ts' \
+  -e 'packages/twenty-client-sdk/src/generate/generate-core-client.ts' \
+  -e 'packages/twenty-client-sdk/src/generate/generate-metadata-client.ts' \
+  | grep -Ev '^packages/twenty-client-sdk/src/generate/(genql|__tests__/upstream-3\.0\.5)/' || true)"
 if [ -n "$unexpected" ]; then
   {
     echo "fork-scope: org-specific application paths now differ from $BASE_DESC:"

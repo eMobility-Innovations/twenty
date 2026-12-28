@@ -9,6 +9,18 @@ const entries = [
   'src/generate/index.ts',
 ];
 
+const externalDeps = [
+  ...Object.keys(packageJson.dependencies),
+  ...Object.keys(packageJson.devDependencies).filter(
+    (dep) => dep !== 'twenty-shared',
+  ),
+];
+
+// Subpaths too, such as `lodash/uniq.js` and `prettier/standalone` in src/generate/genql.
+const isExternal = (id: string) =>
+  id.startsWith('node:') ||
+  externalDeps.some((dep) => id === dep || id.startsWith(`${dep}/`));
+
 const entryFileNames = (chunk: any, extension: 'cjs' | 'mjs') => {
   if (!chunk.isEntry) {
     throw new Error(
@@ -49,15 +61,7 @@ export default defineConfig(() => {
       outDir: 'dist',
       lib: { entry: entries, name: 'twenty-client-sdk' },
       rollupOptions: {
-        external: [
-          ...Object.keys((packageJson as any).dependencies || {}),
-          ...Object.keys((packageJson as any).devDependencies || {}).filter(
-            (dep: string) => dep !== 'twenty-shared',
-          ),
-          'node:fs/promises',
-          'node:fs',
-          'node:path',
-        ],
+        external: isExternal,
         output: [
           {
             format: 'es',
