@@ -575,6 +575,7 @@ unexpected="$({
 # docs/UPSTREAM-DIVERGENCE.md ("Lines a raised package needs"). The type check covers them.
 unexpected="$(printf '%s\n' "$unexpected" | grep -vxF \
   -e 'packages/twenty-server/src/utils/image.ts' \
+  -e 'packages/twenty-front/package.json' \
   -e '.yarn/patches/@mapbox-node-pre-gyp-npm-2.0.3-tar-8.patch' \
   -e 'packages/twenty-sdk/package.json' \
   -e 'packages/create-twenty-app/package.json' \
