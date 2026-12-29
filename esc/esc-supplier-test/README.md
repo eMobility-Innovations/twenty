@@ -12,7 +12,7 @@ Three walls, each enough alone:
    settings stored in the database are not read (`IS_CONFIG_VARIABLES_IN_DB_ENABLED`).
 3. **Data.** `scrub.sql` removes keys, tokens, sessions, signing keys, mail accounts, webhooks, triggers, password hashes and the
    sign-in entry from the copy before the first start, and colleagues' mail, calendars and assistant chats. It is written for
-   Twenty 2.60.3; a secret-like table or column it does not know stops it.
+   Twenty 2.60.3; a table or column it does not know, named like a secret or a trigger, stops it.
 
 A workflow whose steps name a key loses its steps; old workflow runs are removed.
 

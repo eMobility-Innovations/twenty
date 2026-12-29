@@ -1,6 +1,6 @@
 -- scrub.sql: takes everything out of a COPY of the supplier CRM's database that can act towards the
 -- outside or open production (keys, tokens, sessions, mail accounts, webhooks, triggers, sign-in), and colleagues' mail.
--- Written for Twenty 2.60.3, the version production ran on 28.12.2026.
+-- Written for Twenty 2.60.3; every name in it was compared with production's tables and columns on 29.12.2026.
 -- Runs once between restore and the FIRST start of server or worker, in one transaction: a table or
 -- column that Twenty has renamed stops it, and then nothing may be started.
 --   psql -v this_is_the_test_copy=yes -1 -f scrub.sql
@@ -11,8 +11,8 @@
   SELECT 1/0;
 \endif
 
--- A table or column whose name smells of a secret must be on this list; a new Twenty version, or a field
--- somebody added, stops the script until a person has read it. 'ws' is the workspace's own schema.
+-- A table or column whose name smells of a secret, or of something that starts by itself, must be on this list; a new
+-- Twenty version, or a field somebody added, stops the script until a person has read it. 'ws' is the workspace's own schema.
 CREATE TEMP TABLE known(place text PRIMARY KEY, handled text) ON COMMIT DROP;
 INSERT INTO known VALUES
   -- tables
@@ -30,6 +30,11 @@ INSERT INTO known VALUES
   ('core.workspaceSSOIdentityProvider.certificate','removed'), ('core.workspaceSSOIdentityProvider.clientSecret','removed'),
   ('ws._supplierFormRecipient.tokenHash','replaced'), ('ws.campaignDelivery.claimToken','removed'),
   ('ws.shortLink.templateAndResolvedUrlHash','removed'),
+  ('core.agent.triggers','removed'), ('core.workflowVersion.triggers','removed'),
+  ('core.logicFunction.cronTriggerSettings','removed'), ('core.logicFunction.databaseEventTriggerSettings','removed'),
+  ('core.logicFunction.httpRouteTriggerSettings','removed'), ('core.logicFunction.serverRouteTriggerSettings','removed'),
+  ('core.logicFunction.toolTriggerSettings','removed'), ('core.logicFunction.workflowActionTriggerSettings','removed'),
+  ('core.timelineActivityType.triggerFieldUniversalIdentifiers','harmless'),
   ('core.applicationRegistrationVariable.isSecret','harmless'), ('core.applicationRegistrationVariable.key','harmless'),
   ('core.applicationVariable.isSecret','harmless'), ('core.applicationVariable.key','harmless'),
   ('core.commandMenuItem.engineComponentKey','harmless'), ('core.commandMenuItem.hotKeys','harmless'),
@@ -50,7 +55,7 @@ BEGIN
       FROM information_schema.columns
       CROSS JOIN LATERAL (VALUES (table_name::text, ''), (column_name::text, '.' || column_name)) AS n(name, part)
      WHERE (table_schema = 'core' OR table_schema LIKE 'workspace\_%')
-       AND name ~* 'token|secret|password|key|hash|credential|certificate|connectionparam|session') found
+       AND name ~* 'token|secret|password|key|hash|credential|certificate|connectionparam|session|trigger|cron') found
    WHERE place NOT IN (SELECT known.place FROM known);
   IF strangers IS NOT NULL THEN RAISE EXCEPTION 'read these places first, then list them: %', strangers; END IF;
 END $$;
@@ -81,6 +86,10 @@ UPDATE core."applicationRegistrationVariable" SET "encryptedValue" = '';
 UPDATE core."applicationRegistration" SET "oAuthClientSecretHash" = NULL;
 UPDATE core."application" SET "autoUpgrade" = false;
 UPDATE core."mcpServer" SET "isActive" = false;
+-- An agent can start by a timetable or by a change of a record.
+UPDATE core."agent" SET triggers = '[]'::jsonb;
+-- The address of a foreign database would carry its password.
+UPDATE core."dataSource" SET url = NULL;
 UPDATE core."logicFunction"
    SET "cronTriggerSettings" = NULL, "databaseEventTriggerSettings" = NULL, "httpRouteTriggerSettings" = NULL,
        "serverRouteTriggerSettings" = NULL, "toolTriggerSettings" = NULL, "workflowActionTriggerSettings" = NULL;
@@ -146,6 +155,8 @@ UNION ALL SELECT 'stored settings', count(*) FROM core."keyValuePair" WHERE type
 UNION ALL SELECT 'app values', count(*) FROM core."applicationVariable" WHERE value <> ''
 UNION ALL SELECT 'personal app values', count(*) FROM core."userApplicationVariableValue"
 UNION ALL SELECT 'active tool servers', count(*) FROM core."mcpServer" WHERE "isActive"
+UNION ALL SELECT 'agent triggers', count(*) FROM core."agent" WHERE triggers <> '[]'::jsonb
+UNION ALL SELECT 'foreign databases', count(*) FROM core."dataSource" WHERE url IS NOT NULL
 UNION ALL SELECT 'workflow triggers', count(*) FROM core."workflowVersion" WHERE triggers IS NOT NULL
 UNION ALL SELECT 'function triggers', count(*) FROM core."logicFunction"
   WHERE num_nonnulls("cronTriggerSettings", "databaseEventTriggerSettings", "httpRouteTriggerSettings",

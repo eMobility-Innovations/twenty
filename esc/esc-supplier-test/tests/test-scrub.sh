@@ -20,7 +20,7 @@ sql -v ON_ERROR_STOP=1 -f tests/fixture.sql
 if sql -1 -f scrub.sql >/dev/null 2>&1; then fail "it ran without this_is_the_test_copy=yes"; fi
 [ "$(sql -c 'select count(*) from core."webhook"')" = 1 ] || fail "the refused run changed something"
 out=$(sql -v this_is_the_test_copy=yes -1 -f scrub.sql)
-[ "$(grep -c '|0$' <<<"$out")" = 21 ] || fail "something is left over: $out"
+[ "$(grep -c '|0$' <<<"$out")" = 23 ] || fail "something is left over: $out"
 [ "$(sql -c 'select count(*) from core."keyValuePair"')" = 1 ] || fail "only stored settings may go from keyValuePair"
 [ "$(sql -c 'select name from workspace_a.company')" = "A supplier" ] || fail "the supplier is gone"
 [ "$(sql -c 'select count(*) from workspace_a.message')" = 0 ] || fail "a colleague's mail is left"
@@ -42,6 +42,10 @@ sql -c 'CREATE TABLE core."vaultCredential"(id int)'
 said=$(sql -v this_is_the_test_copy=yes -1 -f scrub.sql 2>&1) && fail "an unknown secret table did not stop it"
 grep -q 'core.vaultCredential' <<<"$said" || fail "it does not name the unknown table: $said"
 sql -c 'DROP TABLE core."vaultCredential"'
+sql -c 'CREATE TABLE core."robot"("cronSettings" jsonb)'
+said=$(sql -v this_is_the_test_copy=yes -1 -f scrub.sql 2>&1) && fail "an unknown timetable did not stop it"
+grep -q 'core.robot.cronSettings' <<<"$said" || fail "it does not name the unknown timetable: $said"
+sql -c 'DROP TABLE core."robot"'
 
 sql -c 'ALTER TABLE core."webhook" RENAME TO "webhookNew"; INSERT INTO core."apiKey" DEFAULT VALUES'
 if sql -v this_is_the_test_copy=yes -1 -f scrub.sql >/dev/null 2>&1; then fail "a renamed table did not stop it"; fi

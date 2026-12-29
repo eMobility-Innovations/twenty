@@ -25,6 +25,8 @@ CREATE TABLE core."applicationRegistration"("oAuthClientSecretHash" text); INSER
 CREATE TABLE core."application"("autoUpgrade" bool DEFAULT true); INSERT INTO core."application" DEFAULT VALUES;
 CREATE TABLE core."mcpServer"("isActive" bool DEFAULT true); INSERT INTO core."mcpServer" DEFAULT VALUES;
 CREATE TABLE core."user"("passwordHash" text); INSERT INTO core."user" VALUES ('hash');
+CREATE TABLE core."agent"(triggers jsonb NOT NULL DEFAULT '[{"type":"CRON"}]'); INSERT INTO core."agent" DEFAULT VALUES;
+CREATE TABLE core."dataSource"(url varchar DEFAULT 'postgres://a:b@c/d'); INSERT INTO core."dataSource" DEFAULT VALUES;
 CREATE TABLE core."logicFunction"("cronTriggerSettings" jsonb DEFAULT '{}', "databaseEventTriggerSettings" jsonb DEFAULT '{}', "httpRouteTriggerSettings" jsonb DEFAULT '{}', "serverRouteTriggerSettings" jsonb DEFAULT '{}', "toolTriggerSettings" jsonb DEFAULT '{}', "workflowActionTriggerSettings" jsonb DEFAULT '{}'); INSERT INTO core."logicFunction" DEFAULT VALUES;
 CREATE TABLE core."workflowVersion"(name text, steps jsonb, triggers jsonb);
 INSERT INTO core."workflowVersion" VALUES ('with key', '[{"type":"HTTP_REQUEST","headers":{"Authorization":"abc"}}]', '[]'), ('plain', '[{"type":"CREATE_RECORD"}]', '[{"type":"CRON"}]');
