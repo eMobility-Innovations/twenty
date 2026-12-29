@@ -1,5 +1,6 @@
 import { type Bundle, type ZObject } from 'zapier-platform-core';
 
+import { type InputData } from 'src/utils/data.types';
 import requestDb, {
   requestDbViaRestApi,
   requestSchema,
@@ -84,7 +85,7 @@ const getNamePluralFromNameSingular = async (
 
 export const performList = async (
   z: ZObject,
-  bundle: Bundle,
+  bundle: Bundle<InputData>,
 ): Promise<{ record: Record<string, any>; updatedFields?: string[] }[]> => {
   const nameSingular = bundle.inputData.nameSingular;
   const namePlural = await getNamePluralFromNameSingular(

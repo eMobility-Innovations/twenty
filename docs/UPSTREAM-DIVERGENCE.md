@@ -99,6 +99,25 @@ On an upstream sync take upstream's version once it compiles with our lockfile.
 - `packages/twenty-server/src/utils/image.ts`: `String(contentType)`. axios 1.21 and later, the
   first versions without open advisories, type a response header as more than a string.
 
+### The client generator and the Zapier app
+
+Changed on 2026-12-28 to close advisories, both listed file by file in verify.sh. On an upstream
+sync take upstream's version of all of them: upstream made the same steps.
+
+- `packages/twenty-client-sdk`: `src/generate/genql/` is the generator of `@genql/cli` 3.0.5, which
+  upstream took into its own code (0ca62dfa) because only a rewritten version 6 is repaired. Its tests are in
+  `src/generate/__tests__/upstream-3.0.5/`. `runtime-templates.ts`, the two `generate-*-client.ts`,
+  `package.json`, `vite.config.ts`, `tsconfig.lib.json` and `.prettierignore` only connect it.
+- `packages/twenty-sdk/package.json` and `packages/create-twenty-app/package.json`: the unused line
+  for `@genql/cli` is gone.
+- `packages/twenty-zapier`: `zapier-platform` 19.4. Its command has a new name (`project.json`), and
+  its types ask for `InputData` in `crud_record.ts` and `triggers.utils.ts` and for two more fields
+  in `getBundleForTest.ts`.
+
+verify.sh runs the tests of both packages only where `node_modules` is present. The shared gate
+runner has none, so a green gate says nothing about them: run them after `yarn install` when one of
+these files changes.
+
 ### ESC self-onboarding wizard
 
 Redmine [#19873](https://redmine.fiszu.com/issues/19873); documented in

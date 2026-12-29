@@ -26,7 +26,7 @@ export const recordInputFields = async (
   return computeInputFields(node, idRequired);
 };
 
-const computeFields = async (z: ZObject, bundle: Bundle) => {
+const computeFields = async (z: ZObject, bundle: Bundle<InputData>) => {
   const operation = bundle.inputData.crudZapierOperation;
   switch (operation) {
     case DatabaseEventAction.DELETED:
@@ -89,7 +89,7 @@ const getOperationFromDatabaseEventAction = (
   }
 };
 
-const perform = async (z: ZObject, bundle: Bundle) => {
+const perform = async (z: ZObject, bundle: Bundle<InputData>) => {
   const data = bundle.inputData;
   const operation = data.crudZapierOperation;
   const queryOperation = getOperationFromDatabaseEventAction(z, operation);
