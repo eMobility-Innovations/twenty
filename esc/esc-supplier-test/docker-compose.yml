@@ -1,0 +1,94 @@
+# esc-supplier-test.fiszu.com: a copy of the supplier CRM with real data that can reach nobody.
+# `inside` has no route out. Only `gate` stands on both networks: it passes the web page in and
+# auth.fiszu.com:443 out, nothing else. README.md says why; step 4 of README.md proves it on the machine.
+name: twenty-esc-supplier-test
+x-twenty: &twenty
+  image: twenty-esc-supplier-sso:${TAG:?TAG must be set in .env, the same as production}
+  volumes:
+    - server-local-data:/app/packages/twenty-server/.local-storage
+  networks: [inside]
+  # Names outside this network are not looked up either.
+  dns: [127.0.0.1]
+  restart: always
+x-env: &env
+  PG_DATABASE_URL: postgres://postgres:${PG_DATABASE_PASSWORD:?}@db:5432/default
+  SERVER_URL: https://esc-supplier-test.fiszu.com
+  REDIS_URL: redis://redis:6379
+  STORAGE_TYPE: local
+  APP_SECRET: ${APP_SECRET:?never production's}
+  ENCRYPTION_KEY: ${ENCRYPTION_KEY:?never production's}
+  ENTERPRISE_KEY: self-hosted-esc-supplier-test
+  IS_BILLING_ENABLED: "false"
+  OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS: auth.fiszu.com
+  # Mail is written to the log, never sent. No EMAIL_SMTP_* may be added here.
+  EMAIL_DRIVER: logger
+  # Settings stored in the copied database would win over these; they are not read at all.
+  IS_CONFIG_VARIABLES_IN_DB_ENABLED: "false"
+  DISABLE_CRON_JOBS_REGISTRATION: "true"
+services:
+  server:
+    <<: *twenty
+    environment:
+      <<: *env
+      NODE_PORT: 3000
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      gate: { condition: service_started }
+    healthcheck:
+      test: curl --fail http://localhost:3000/healthz
+      interval: 30s
+      timeout: 5s
+      retries: 10
+  worker:
+    <<: *twenty
+    command: ["yarn", "worker:prod"]
+    environment:
+      <<: *env
+      DISABLE_DB_MIGRATIONS: "true"
+    depends_on:
+      db: { condition: service_healthy }
+      server: { condition: service_healthy }
+  gate:
+    image: nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    volumes:
+      - ./gate.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "${BIND_IP:?the container's own address, never 0.0.0.0}:3000:3000"
+    # The alias makes the server's auth.fiszu.com lead here; the gate itself needs the real address.
+    extra_hosts:
+      - "sign-in.edge:${AUTH_EDGE_IP:?address of the edge that serves auth.fiszu.com}"
+    networks:
+      inside: { aliases: [auth.fiszu.com] }
+      outside: {}
+    restart: always
+  db:
+    image: postgres:16
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: default
+      POSTGRES_PASSWORD: ${PG_DATABASE_PASSWORD:?}
+    networks: [inside]
+    healthcheck:
+      test: pg_isready -U postgres -h localhost -d postgres
+      interval: 30s
+      timeout: 5s
+      retries: 2
+    restart: always
+  redis:
+    image: redis:8
+    command: ["--maxmemory-policy", "noeviction"]
+    networks: [inside]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 2
+    restart: always
+networks:
+  inside: { internal: true }
+  outside: {}
+volumes:
+  db-data:
+  server-local-data:
