@@ -1,0 +1,31 @@
+{
+  "name": "mailchimp-synchronizer",
+  "version": "0.0.1",
+  "license": "MIT",
+  "engines": {
+    "node": "^24.5.0",
+    "npm": "please-use-yarn",
+    "yarn": ">=4.0.2"
+  },
+  "packageManager": "yarn@4.9.2",
+  "dependencies": {
+    "axios": "^1.13.2",
+    "twenty-client-sdk": "2.10.1",
+    "twenty-sdk": "2.10.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.7.2",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "twenty": "twenty",
+    "auth": "twenty remote:add",
+    "dev": "twenty dev",
+    "sync": "twenty dev --once",
+    "build": "twenty dev:build",
+    "uninstall": "twenty app:uninstall",
+    "logs": "twenty dev:function:logs",
+    "create-entity": "twenty dev:add",
+    "help": "twenty --help"
+  }
+}

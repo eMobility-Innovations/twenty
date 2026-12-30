@@ -1,0 +1,97 @@
+// The in-use products whose resupply claim Ecom must confirm with the supplier this month
+// (PURE resupply ask, 2026-12-17). twenty-ingest sets resupplyDue nightly; "Confirm resupply"
+// clears it. A monthly Task for Ecom links this view.
+import { defineView, getFieldUniversalIdentifier, ViewFilterOperand } from 'twenty-sdk/define';
+
+import {
+  APPLICATION_UNIVERSAL_IDENTIFIER,
+  RESUPPLY_CLAIMS_DUE_ARCHIVED_AT_FILTER_UNIVERSAL_IDENTIFIER,
+  RESUPPLY_CLAIMS_DUE_FLAG_FILTER_UNIVERSAL_IDENTIFIER,
+  RESUPPLY_CLAIMS_DUE_NAME_VIEW_FIELD_UNIVERSAL_IDENTIFIER,
+  RESUPPLY_CLAIMS_DUE_RESUPPLY_CONFIRMED_AT_VIEW_FIELD_UNIVERSAL_IDENTIFIER,
+  RESUPPLY_CLAIMS_DUE_RESUPPLY_CONFIRMED_BY_VIEW_FIELD_UNIVERSAL_IDENTIFIER,
+  RESUPPLY_CLAIMS_DUE_RESUPPLY_VIEW_FIELD_UNIVERSAL_IDENTIFIER,
+  RESUPPLY_CLAIMS_DUE_SKU_VIEW_FIELD_UNIVERSAL_IDENTIFIER,
+  RESUPPLY_CLAIMS_DUE_SUPPLIER_CODE_VIEW_FIELD_UNIVERSAL_IDENTIFIER,
+  RESUPPLY_CLAIMS_DUE_SUPPLIER_VIEW_FIELD_UNIVERSAL_IDENTIFIER,
+  RESUPPLY_CLAIMS_DUE_VIEW_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_ARCHIVED_AT_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_OBJECT_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_RESUPPLY_CONFIRMED_AT_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_RESUPPLY_CONFIRMED_BY_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_RESUPPLY_DUE_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_RESUPPLY_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_SKU_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_SUPPLIER_CODE_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPLIER_PRODUCT_SUPPLIER_FIELD_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
+
+export default defineView({
+  universalIdentifier: RESUPPLY_CLAIMS_DUE_VIEW_UNIVERSAL_IDENTIFIER,
+  name: 'Resupply claims due',
+  objectUniversalIdentifier: SUPPLIER_PRODUCT_OBJECT_UNIVERSAL_IDENTIFIER,
+  fields: [
+    {
+      universalIdentifier: RESUPPLY_CLAIMS_DUE_NAME_VIEW_FIELD_UNIVERSAL_IDENTIFIER,
+      fieldMetadataUniversalIdentifier: getFieldUniversalIdentifier({
+        applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+        objectUniversalIdentifier: SUPPLIER_PRODUCT_OBJECT_UNIVERSAL_IDENTIFIER,
+        name: 'name',
+      }),
+      position: 0,
+      isVisible: true,
+    },
+    {
+      universalIdentifier: RESUPPLY_CLAIMS_DUE_SUPPLIER_VIEW_FIELD_UNIVERSAL_IDENTIFIER,
+      fieldMetadataUniversalIdentifier: SUPPLIER_PRODUCT_SUPPLIER_FIELD_UNIVERSAL_IDENTIFIER,
+      position: 1,
+      isVisible: true,
+    },
+    {
+      universalIdentifier: RESUPPLY_CLAIMS_DUE_SUPPLIER_CODE_VIEW_FIELD_UNIVERSAL_IDENTIFIER,
+      fieldMetadataUniversalIdentifier: SUPPLIER_PRODUCT_SUPPLIER_CODE_FIELD_UNIVERSAL_IDENTIFIER,
+      position: 2,
+      isVisible: true,
+    },
+    {
+      universalIdentifier: RESUPPLY_CLAIMS_DUE_SKU_VIEW_FIELD_UNIVERSAL_IDENTIFIER,
+      fieldMetadataUniversalIdentifier: SUPPLIER_PRODUCT_SKU_FIELD_UNIVERSAL_IDENTIFIER,
+      position: 3,
+      isVisible: true,
+    },
+    {
+      universalIdentifier: RESUPPLY_CLAIMS_DUE_RESUPPLY_VIEW_FIELD_UNIVERSAL_IDENTIFIER,
+      fieldMetadataUniversalIdentifier: SUPPLIER_PRODUCT_RESUPPLY_FIELD_UNIVERSAL_IDENTIFIER,
+      position: 4,
+      isVisible: true,
+    },
+    {
+      universalIdentifier: RESUPPLY_CLAIMS_DUE_RESUPPLY_CONFIRMED_AT_VIEW_FIELD_UNIVERSAL_IDENTIFIER,
+      fieldMetadataUniversalIdentifier:
+        SUPPLIER_PRODUCT_RESUPPLY_CONFIRMED_AT_FIELD_UNIVERSAL_IDENTIFIER,
+      position: 5,
+      isVisible: true,
+    },
+    {
+      universalIdentifier: RESUPPLY_CLAIMS_DUE_RESUPPLY_CONFIRMED_BY_VIEW_FIELD_UNIVERSAL_IDENTIFIER,
+      fieldMetadataUniversalIdentifier:
+        SUPPLIER_PRODUCT_RESUPPLY_CONFIRMED_BY_FIELD_UNIVERSAL_IDENTIFIER,
+      position: 6,
+      isVisible: true,
+    },
+  ],
+  filters: [
+    {
+      universalIdentifier: RESUPPLY_CLAIMS_DUE_FLAG_FILTER_UNIVERSAL_IDENTIFIER,
+      fieldMetadataUniversalIdentifier: SUPPLIER_PRODUCT_RESUPPLY_DUE_FIELD_UNIVERSAL_IDENTIFIER,
+      operand: ViewFilterOperand.IS,
+      value: 'true',
+    },
+    {
+      universalIdentifier: RESUPPLY_CLAIMS_DUE_ARCHIVED_AT_FILTER_UNIVERSAL_IDENTIFIER,
+      fieldMetadataUniversalIdentifier: SUPPLIER_PRODUCT_ARCHIVED_AT_FIELD_UNIVERSAL_IDENTIFIER,
+      operand: ViewFilterOperand.IS_EMPTY,
+      value: '',
+    },
+  ],
+});
