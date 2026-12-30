@@ -53,6 +53,9 @@ services:
     image: nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
     volumes:
       - ./gate.conf:/etc/nginx/nginx.conf:ro
+      - ./gate-door.sh:/docker-entrypoint.d/10-door.sh:ro
+    environment:
+      EDGE_SOURCE_IP: ${EDGE_SOURCE_IP:?the one address from which the edge reaches this machine}
     ports:
       - "${BIND_IP:?the container's own address, never 0.0.0.0}:3000:3000"
     # The alias makes the server's auth.fiszu.com lead here; the gate itself needs the real address.

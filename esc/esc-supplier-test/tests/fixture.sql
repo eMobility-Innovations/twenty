@@ -24,7 +24,10 @@ CREATE TABLE core."applicationRegistrationVariable"("encryptedValue" text NOT NU
 CREATE TABLE core."applicationRegistration"("oAuthClientSecretHash" text); INSERT INTO core."applicationRegistration" VALUES ('hash');
 CREATE TABLE core."application"("autoUpgrade" bool DEFAULT true); INSERT INTO core."application" DEFAULT VALUES;
 CREATE TABLE core."mcpServer"("isActive" bool DEFAULT true); INSERT INTO core."mcpServer" DEFAULT VALUES;
-CREATE TABLE core."user"("passwordHash" text); INSERT INTO core."user" VALUES ('hash');
+CREATE TABLE core."user"(id int, email text, "deletedAt" timestamptz, "passwordHash" text DEFAULT 'hash', "canImpersonate" bool DEFAULT true, "canAccessFullAdminPanel" bool DEFAULT true);
+INSERT INTO core."user" VALUES (1, 'one@example.com', NULL), (2, 'Two@example.com', NULL), (3, 'three@example.com', NULL), (4, 'four@example.com', NULL), (5, 'gone@example.com', now());
+CREATE TABLE core."userWorkspace"(id int, "userId" int, "deletedAt" timestamptz);
+INSERT INTO core."userWorkspace" VALUES (11, 1, NULL), (12, 2, NULL), (13, 3, NULL), (14, 4, NULL), (15, 5, NULL), (16, 1, now());
 CREATE TABLE core."agent"(triggers jsonb NOT NULL DEFAULT '[{"type":"CRON"}]'); INSERT INTO core."agent" DEFAULT VALUES;
 CREATE TABLE core."dataSource"(url varchar DEFAULT 'postgres://a:b@c/d'); INSERT INTO core."dataSource" DEFAULT VALUES;
 CREATE TABLE core."logicFunction"("cronTriggerSettings" jsonb DEFAULT '{}', "databaseEventTriggerSettings" jsonb DEFAULT '{}', "httpRouteTriggerSettings" jsonb DEFAULT '{}', "serverRouteTriggerSettings" jsonb DEFAULT '{}', "toolTriggerSettings" jsonb DEFAULT '{}', "workflowActionTriggerSettings" jsonb DEFAULT '{}'); INSERT INTO core."logicFunction" DEFAULT VALUES;
