@@ -16,11 +16,23 @@ trap '"$bin/pg_ctl" -D "$dir/data" -m immediate stop >/dev/null 2>&1; rm -rf "${
 sql() { "$bin/psql" -h "$dir" -U postgres -qAtX "$@"; }
 fail() { echo "FAIL: $1" >&2; exit 1; }
 
+three=one@example.com,two@example.com,three@example.com
+yes=(-v this_is_the_test_copy=yes -v "only_these=$three")
+members() { sql -c 'select string_agg(id::text, $$,$$ order by id) from core."userWorkspace"'; }
+
 sql -v ON_ERROR_STOP=1 -f tests/fixture.sql
 if sql -1 -f scrub.sql >/dev/null 2>&1; then fail "it ran without this_is_the_test_copy=yes"; fi
+if sql -v this_is_the_test_copy=yes -1 -f scrub.sql >/dev/null 2>&1; then fail "it ran without the three people"; fi
+for wrong in "" "${three%,*}" "$three,four@example.com" "$three,nobody@example.com" "${three%,*},nobody@example.com" "${three%,*},gone@example.com"; do
+  said=$(sql -v this_is_the_test_copy=yes -v "only_these=$wrong" -1 -f scrub.sql 2>&1) && fail "it ran for: $wrong"
+  grep -q 'exactly three people get in' <<<"$said" || fail "it stopped for another reason: $said"
+  ! grep -q '@example' <<<"$said" || fail "the message shows an address"
+done
+[ "$(members)" = 11,12,13,14,15,16 ] || fail "a refused run changed the members"
 [ "$(sql -c 'select count(*) from core."webhook"')" = 1 ] || fail "the refused run changed something"
-out=$(sql -v this_is_the_test_copy=yes -1 -f scrub.sql)
-[ "$(grep -c '|0$' <<<"$out")" = 23 ] || fail "something is left over: $out"
+out=$(sql "${yes[@]}" -1 -f scrub.sql)
+[ "$(grep -c '|0$' <<<"$out")" = 26 ] || fail "something is left over: $out"
+[ "$(members)" = 11,12,13 ] || fail "somebody else is still a member, or one of the three is not: $(members)"
 [ "$(sql -c 'select count(*) from core."keyValuePair"')" = 1 ] || fail "only stored settings may go from keyValuePair"
 [ "$(sql -c 'select name from workspace_a.company')" = "A supplier" ] || fail "the supplier is gone"
 [ "$(sql -c 'select count(*) from workspace_a.message')" = 0 ] || fail "a colleague's mail is left"
@@ -35,19 +47,19 @@ out=$(sql -v this_is_the_test_copy=yes -1 -f scrub.sql)
 [ "$(sql -c 'select count(*) from core.application where "autoUpgrade"')" = 0 ] || fail "an app still upgrades itself"
 
 sql -c 'ALTER TABLE workspace_a.company ADD "portalPassword" text'
-said=$(sql -v this_is_the_test_copy=yes -1 -f scrub.sql 2>&1) && fail "an unknown secret column did not stop it"
+said=$(sql "${yes[@]}" -1 -f scrub.sql 2>&1) && fail "an unknown secret column did not stop it"
 grep -q 'ws.company.portalPassword' <<<"$said" || fail "it does not name the unknown column: $said"
 sql -c 'ALTER TABLE workspace_a.company DROP "portalPassword"'
 sql -c 'CREATE TABLE core."vaultCredential"(id int)'
-said=$(sql -v this_is_the_test_copy=yes -1 -f scrub.sql 2>&1) && fail "an unknown secret table did not stop it"
+said=$(sql "${yes[@]}" -1 -f scrub.sql 2>&1) && fail "an unknown secret table did not stop it"
 grep -q 'core.vaultCredential' <<<"$said" || fail "it does not name the unknown table: $said"
 sql -c 'DROP TABLE core."vaultCredential"'
 sql -c 'CREATE TABLE core."robot"("cronSettings" jsonb)'
-said=$(sql -v this_is_the_test_copy=yes -1 -f scrub.sql 2>&1) && fail "an unknown timetable did not stop it"
+said=$(sql "${yes[@]}" -1 -f scrub.sql 2>&1) && fail "an unknown timetable did not stop it"
 grep -q 'core.robot.cronSettings' <<<"$said" || fail "it does not name the unknown timetable: $said"
 sql -c 'DROP TABLE core."robot"'
 
 sql -c 'ALTER TABLE core."webhook" RENAME TO "webhookNew"; INSERT INTO core."apiKey" DEFAULT VALUES'
-if sql -v this_is_the_test_copy=yes -1 -f scrub.sql >/dev/null 2>&1; then fail "a renamed table did not stop it"; fi
+if sql "${yes[@]}" -1 -f scrub.sql >/dev/null 2>&1; then fail "a renamed table did not stop it"; fi
 [ "$(sql -c 'select count(*) from core."apiKey"')" = 1 ] || fail "a stopped run left half of its work"
 echo "scrub.sql: ok"

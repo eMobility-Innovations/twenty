@@ -3,11 +3,16 @@
 -- Written for Twenty 2.60.3; every name in it was compared with production's tables and columns on 29.12.2026.
 -- Runs once between restore and the FIRST start of server or worker, in one transaction: a table or
 -- column that Twenty has renamed stops it, and then nothing may be started.
---   psql -v this_is_the_test_copy=yes -1 -f scrub.sql
+--   psql -v this_is_the_test_copy=yes -v only_these=<three mail addresses, with commas> -1 -f scrub.sql
 \set ON_ERROR_STOP 1
 \if :{?this_is_the_test_copy}
 \else
   \warn 'REFUSED: pass -v this_is_the_test_copy=yes, and never run this on production'
+  SELECT 1/0;
+\endif
+\if :{?only_these}
+\else
+  \warn 'REFUSED: pass -v only_these=<the three mail addresses, with commas>; they are never written into this repository'
   SELECT 1/0;
 \endif
 
@@ -60,6 +65,22 @@ BEGIN
   IF strangers IS NOT NULL THEN RAISE EXCEPTION 'read these places first, then list them: %', strangers; END IF;
 END $$;
 
+-- Twenty lets every member in who passes the company sign-in, so only the three people stay members. Not exactly three
+-- addresses, or one that is no member: nothing is done. The message gives a number, never an address.
+CREATE TEMP TABLE let_in ON COMMIT DROP AS
+  SELECT DISTINCT lower(trim(mail)) AS mail FROM unnest(string_to_array(:'only_these', ',')) AS mail WHERE trim(mail) <> '';
+CREATE TEMP TABLE stays ON COMMIT DROP AS
+  SELECT w.id, u.id AS person FROM core."userWorkspace" w JOIN core."user" u ON u.id = w."userId" JOIN let_in ON let_in.mail = lower(u.email)
+   WHERE w."deletedAt" IS NULL AND u."deletedAt" IS NULL;
+DO $$
+DECLARE named int := (SELECT count(*) FROM let_in); members int := (SELECT count(DISTINCT person) FROM stays);
+BEGIN
+  IF named <> 3 OR members <> 3 THEN
+    RAISE EXCEPTION 'exactly three people get in: % addresses given, % of them are members', named, members;
+  END IF;
+END $$;
+DELETE FROM core."userWorkspace" WHERE id NOT IN (SELECT id FROM stays);
+
 DELETE FROM core."webhook";
 DELETE FROM core."roleTarget" WHERE "apiKeyId" IS NOT NULL;
 DELETE FROM core."apiKey";
@@ -80,7 +101,7 @@ DELETE FROM core."emailingDomain";
 DELETE FROM core."pendingWakeUp";
 DELETE FROM core."keyValuePair" WHERE type::text = 'CONFIG_VARIABLE';
 DELETE FROM core."userApplicationVariableValue";
-UPDATE core."user" SET "passwordHash" = NULL;
+UPDATE core."user" SET "passwordHash" = NULL, "canImpersonate" = false, "canAccessFullAdminPanel" = false;
 UPDATE core."applicationVariable" SET value = '';
 UPDATE core."applicationRegistrationVariable" SET "encryptedValue" = '';
 UPDATE core."applicationRegistration" SET "oAuthClientSecretHash" = NULL;
@@ -137,6 +158,9 @@ END $$;
 
 -- The proof: every line must say 0.
 SELECT 'webhook' AS what, count(*) AS left_over FROM core."webhook"
+UNION ALL SELECT 'members beside the three', count(*) FROM core."userWorkspace" w
+  WHERE NOT EXISTS (SELECT 1 FROM core."user" u JOIN let_in ON let_in.mail = lower(u.email) WHERE u.id = w."userId")
+UNION ALL SELECT 'missing of the three', 3 - count(DISTINCT "userId") FROM core."userWorkspace"
 UNION ALL SELECT 'apiKey', count(*) FROM core."apiKey"
 UNION ALL SELECT 'connectedAccount', count(*) FROM core."connectedAccount"
 UNION ALL SELECT 'message channels', count(*) FROM core."messageChannel"
@@ -148,6 +172,7 @@ UNION ALL SELECT 'sessions', count(*) FROM core."userSession"
 UNION ALL SELECT 'signing keys', count(*) FROM core."signingKey"
 UNION ALL SELECT 'SSO provider', count(*) FROM core."workspaceSSOIdentityProvider"
 UNION ALL SELECT 'password hashes', count(*) FROM core."user" WHERE "passwordHash" IS NOT NULL
+UNION ALL SELECT 'may act as others', count(*) FROM core."user" WHERE "canImpersonate" OR "canAccessFullAdminPanel"
 UNION ALL SELECT 'second factors', count(*) FROM core."twoFactorAuthenticationMethod"
 UNION ALL SELECT 'waiting wake-ups', count(*) FROM core."pendingWakeUp"
 UNION ALL SELECT 'registration values', count(*) FROM core."applicationRegistrationVariable" WHERE "encryptedValue" <> ''
