@@ -65,6 +65,18 @@ let detectedMeeting = null;
 
 let mainWindow;
 
+// macOS shows notifications of signed apps only, since Electron 42.
+const showNotification = (options) => {
+  const notification = new Notification(options);
+
+  notification.on('failed', (_event, error) => {
+    console.error(`Notification "${options.title}" was not shown:`, error);
+  });
+  notification.show();
+
+  return notification;
+};
+
 const createWindow = () => {
   // Create the browser window.
   mainWindow = new BrowserWindow({
@@ -497,7 +509,7 @@ function initSDK() {
     const platformName = platformNames[evt.window.platform] || evt.window.platform;
 
     // Send a notification
-    let notification = new Notification({
+    const notification = showNotification({
       title: `${platformName} Meeting Detected`,
       body: platformName,
     });
@@ -507,8 +519,6 @@ function initSDK() {
       console.log("Notification clicked for platform:", platformName);
       joinDetectedMeeting();
     });
-
-    notification.show();
 
     // Send the meeting detected status to the renderer process
     if (mainWindow && !mainWindow.isDestroyed()) {
@@ -781,11 +791,10 @@ function initSDK() {
     });
 
     // Show notification for errors
-    let notification = new Notification({
+    showNotification({
       title: 'Recording Error',
       body: `Error: ${type} - ${message}`,
     });
-    notification.show();
   });
 }
 
