@@ -865,3 +865,24 @@ Three Twenty API refusals shaped the script (measured 2026-11-29): `updateWorksp
 `signUpInWorkspace` refuses while password auth is off, so the script opens it for that one call and closes it
 again (also from its EXIT trap — `tests/test-provision-connector-operator.sh` fails if that guard goes).
 The admin credential is a one-day key from Twenty's own `workspace:generate-api-key`, revoked on exit.
+
+## 2026-12-30 — list filters find a person by full name (PR #147): `twenty-esc-sso:v2.0.0-picker1`
+
+A FRONT-ONLY layer over `v2.0.0-deps4` (PATCH_MANIFEST Category 6). The server is the one of deps4, so the
+library changes on the trunk since then are NOT live with it.
+
+- npm withdrew `node-ical` 0.20.1, so the trunk could not be installed; #148 pins 0.21.0.
+- Front built on CT140 from `34b162155` (same tree as trunk `81231d6b1`), 357 of 357 tour and picker tests inside the
+  build image. `twenty-front-build-picker1.tar.gz` sha256 `1374d252…f1676`.
+- Compared with the live front with the checksums in file names taken out: of 921 files only `ViewBar.js` (the filter),
+  the order of two exports in `index.js`, and the runtime block of `index.html` differ.
+- Layer built on CT175 with `--layer-only`, image id `d294a143ed33`, tarball
+  `/root/twenty-esc-sso_v2.0.0-picker1.tar.gz`. Compose lines 4 + 42 -> `picker1`, backup
+  `docker-compose.yml.bak-pre-picker1-20261230`, `up -d server worker` at 10:51:48Z, healthy at 10:53:32Z.
+- **The CRM was away for about 80 to 85 seconds** (`/healthz` asked about once a second on the box).
+- Proof: `verify-esc-image.sh` 4/4, `verify-esc-tour.sh` 4/4, public `/healthz` 200, and in a browser on the live
+  workspace Orders > Filter > Customer Person: the full name that said "No results" on 2026-12-28 finds the customer.
+- The way back ran on the box itself for the swap (go back when not healthy after 5 minutes), because the link from
+  the workstation dropped twice. It was not needed.
+- Rollback: lines 4 + 42 back to `deps4` (image in the store and `/root/twenty-esc-sso_v2.0.0-deps4.tar.gz`),
+  `up -d server worker`. CRM dump: `/root/backups/m5-screen-20261228/twenty-esc-20261230.dump`.

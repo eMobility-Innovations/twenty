@@ -289,6 +289,14 @@ const updateTwentyPersonInMailchimp = async (
   }
 };
 
+// Logs only the status or the code, never the request or the answer.
+const describeError = (error: unknown): string => {
+  if (axios.isAxiosError(error)) {
+    return `Mailchimp request failed: ${error.response?.status ?? error.code ?? 'no answer'}`;
+  }
+  return error instanceof Error ? error.message : 'Unknown error';
+};
+
 export const main = async (
   params: DatabaseEvent,
 ): Promise<object | undefined> => {
@@ -308,7 +316,7 @@ export const main = async (
   }
 
   try {
-    const { properties } = params;
+    const { properties, recordId } = params;
     const twentyRecord: twentyPerson = properties.after as twentyPerson;
     if (
       twentyRecord.name.firstName === '' ||
@@ -359,7 +367,7 @@ export const main = async (
       companyName,
       address,
     );
-    console.log(twentyPersonToMailchimpRecord);
+    console.log(`Person ${recordId} prepared for Mailchimp`);
 
     const isTwentyPersonInMailchimp: mailchimpRecord | undefined =
       await checkIfTwentyPersonExistsInMailchimp(
@@ -368,7 +376,7 @@ export const main = async (
       );
     if (isTwentyPersonInMailchimp !== undefined) {
       console.log(
-        `Person ${twentyRecord.name.firstName} ${twentyRecord.name.lastName} found in Mailchimp`,
+        `Person ${recordId} found in Mailchimp`,
       );
       if (UPDATE_PERSON) {
         if (
@@ -385,46 +393,42 @@ export const main = async (
             );
           if (!isTwentyPersonUpdatedInMailchimp) {
             throw new Error(
-              `Person ${twentyRecord.name.firstName} ${twentyRecord.name.lastName} update in Mailchimp failed`,
+              `Person ${recordId} update in Mailchimp failed`,
             );
           } else {
             console.log(
-              `Person ${twentyRecord.name.firstName} ${twentyRecord.name.lastName} update in Mailchimp succeeded`,
+              `Person ${recordId} update in Mailchimp succeeded`,
             );
           }
         } else {
           console.log(
-            `Person ${twentyRecord.name.firstName} ${twentyRecord.name.lastName} wasn't updated in Mailchimp because they're the same`,
+            `Person ${recordId} wasn't updated in Mailchimp because they're the same`,
           );
         }
       } else {
         console.log(
-          `Person ${twentyRecord.name.firstName} ${twentyRecord.name.lastName} wasn't updated in Mailchimp because UPDATE_PERSON is set to false`,
+          `Person ${recordId} wasn't updated in Mailchimp because UPDATE_PERSON is set to false`,
         );
       }
     } else {
       console.log(
-        `${twentyRecord.name.firstName} ${twentyRecord.name.lastName} doesn't exist in Mailchimp, adding`,
+        `Person ${recordId} doesn't exist in Mailchimp, adding`,
       );
       const isTwentyPersonAddedToMailchimp: boolean | undefined =
         await addTwentyPersonToMailchimp(twentyPersonToMailchimpRecord);
       if (!isTwentyPersonAddedToMailchimp) {
         throw new Error(
-          `Adding ${twentyRecord.name.firstName} ${twentyRecord.name.lastName} person to Mailchimp failed`,
+          `Adding person ${recordId} to Mailchimp failed`,
         );
       } else {
         console.log(
-          `Person ${twentyRecord.name.firstName} ${twentyRecord.name.lastName} has been successfully added`,
+          `Person ${recordId} has been successfully added`,
         );
       }
     }
     return {};
   } catch (error) {
-    if (axios.isAxiosError(error)) {
-      console.error(error.response);
-      return {};
-    }
-    console.error(error);
+    console.error(describeError(error));
     return {};
   }
 };

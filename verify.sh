@@ -211,6 +211,7 @@ fi
 echo "gate: the supplier hub app must stay pinned, identified and buildable"
 bash esc/esc-supplier/tests/check-apps.test.sh
 bash esc/esc-supplier/check-apps.sh
+bash esc/esc-supplier-test/tests/test-scrub.sh
 
 echo "gate: security dependency floors must hold"
 python3 - <<'PYTHON'
@@ -302,7 +303,7 @@ for app in ("community/mailchimp-synchronizer", "community/stripe-synchronizer")
     check_lock(apps / app / "yarn.lock", {"axios": (1, 21, 0), "form-data": (4, 0, 6)}, {})
 # Upstream's websites and desktop demo: not deployed here, but their manifests are scanned.
 for package, wanted in {
-    "twenty-companion": {"zod": (4, 6, 6)},
+    "twenty-companion": {"zod": (4, 6, 6), "electron": (42, 11, 16)},
     "twenty-website": {"next": (15, 5, 29), "drizzle-orm": (0, 45, 2)},
     "twenty-website-new": {"next": (16, 4, 5), "sharp": (0, 35, 5)},
 }.items():
@@ -554,12 +555,21 @@ done
 [ "$rc_schema_bad" -eq 0 ] || exit 1
 echo "rc-schema: every rc/schema script parses — good."
 
+# Added 2026-12-30: a script here may carry a test beside it, `<script>.test.cjs`, on Node's own
+# runner. The tests run here, which is why the path list below lets them in. No node_modules needed.
+for schema_test in rc/schema/*.test.cjs; do
+  [ -e "$schema_test" ] || continue
+  node --test "$schema_test" || { echo "rc-schema: $schema_test failed" >&2; rc_schema_bad=1; }
+done
+[ "$rc_schema_bad" -eq 0 ] || exit 1
+echo "rc-schema: every rc/schema test passes — good."
+
 unexpected="$({
   git diff --name-only "$DIFF_RANGE"
   git diff --name-only
   git diff --cached --name-only
   git ls-files --others --exclude-standard
-} | sort -u | grep -Ev '^($|\.fleet-build-root|\.upstream-sync|\.githooks/pre-push(\.vendored|\.local)?|\.githooks/pre-commit|\.sync-upstream\.conf|README\.md|REPO-CONTRACT\.toml|check-no-workflows\.sh|docs/UPSTREAM-DIVERGENCE\.md|install-hooks\.sh|sync-upstream\.sh|verify\.sh|\.github/workflows/.*|docs/esc-onboarding-wizard\.md|docs/handovers/.*\.md|docs/preflight/.*\.md|esc/.*|scripts/PATCH_MANIFEST\.md|scripts/esc-modified-files\.txt|scripts/verify-esc-[a-z-]+\.sh|\.gitignore|packages/twenty-server/src/engine/core-modules/esc-onboarding/.*|packages/twenty-server/src/database/typeorm/core/migrations/common/[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/2-0/2-0-instance-command-fast-[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/instance-commands\.constant\.ts|packages/twenty-shared/src/types/FeatureFlagKey\.ts|packages/twenty-server/src/engine/core-modules/core-engine\.module\.ts|packages/twenty-server/src/engine/twenty-orm/entity-manager/workspace-entity-manager\.spec\.ts|rc/schema/[a-z-]+\.cjs|rc/schema/README\.md|\.openapi-policy\.toml|todo/.*\.md|package\.json|yarn\.lock|packages/twenty-server/package\.json|packages/twenty-(companion|website|website-new)/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/yarn\.lock|packages/twenty-server/src/engine/core-modules/logic-function/logic-function-drivers/constants/common-layer-dependencies/yarn\.lock|packages/twenty-apps/community/(ai-meeting-transcript|meeting-transcript|rollup-engine|webmetic)/yarn\.lock|packages/twenty-apps/(community/(apollo-enrich|fireflies|last-email-interaction|mailchimp-synchronizer|stripe-synchronizer)|examples/(hello-world|postcard)|internal/(call-recording|self-hosting|twenty-for-twenty))/.*)$' || true)"
+} | sort -u | grep -Ev '^($|\.fleet-build-root|\.upstream-sync|\.githooks/pre-push(\.vendored|\.local)?|\.githooks/pre-commit|\.sync-upstream\.conf|README\.md|REPO-CONTRACT\.toml|check-no-workflows\.sh|docs/UPSTREAM-DIVERGENCE\.md|install-hooks\.sh|sync-upstream\.sh|verify\.sh|\.github/workflows/.*|docs/esc-onboarding-wizard\.md|docs/handovers/.*\.md|docs/preflight/.*\.md|esc/.*|scripts/PATCH_MANIFEST\.md|scripts/esc-modified-files\.txt|scripts/verify-esc-[a-z-]+\.sh|\.gitignore|packages/twenty-server/src/engine/core-modules/esc-onboarding/.*|packages/twenty-server/src/database/typeorm/core/migrations/common/[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/2-0/2-0-instance-command-fast-[0-9]+-add-esc-onboarding\.ts|packages/twenty-server/src/database/commands/upgrade-version-command/instance-commands\.constant\.ts|packages/twenty-shared/src/types/FeatureFlagKey\.ts|packages/twenty-server/src/engine/core-modules/core-engine\.module\.ts|packages/twenty-server/src/engine/twenty-orm/entity-manager/workspace-entity-manager\.spec\.ts|rc/schema/[a-z-]+(\.test)?\.cjs|rc/schema/README\.md|\.openapi-policy\.toml|todo/.*\.md|package\.json|yarn\.lock|packages/twenty-server/package\.json|packages/twenty-(companion|website|website-new)/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/package\.json|packages/twenty-server/src/engine/core-modules/application/application-package/constants/seed-dependencies/yarn\.lock|packages/twenty-server/src/engine/core-modules/logic-function/logic-function-drivers/constants/common-layer-dependencies/yarn\.lock|packages/twenty-companion/src/main\.js|packages/twenty-apps/community/(ai-meeting-transcript|meeting-transcript|rollup-engine|webmetic)/yarn\.lock|packages/twenty-apps/(community/(apollo-enrich|fireflies|last-email-interaction|mailchimp-synchronizer|stripe-synchronizer)|examples/(hello-world|postcard)|internal/(call-recording|self-hosting|twenty-for-twenty))/.*)$' || true)"
 
 # Added 2026-12-27: single upstream source files with one line of ours, listed in
 # docs/UPSTREAM-DIVERGENCE.md ("Lines a raised package needs"). The type check covers them.
